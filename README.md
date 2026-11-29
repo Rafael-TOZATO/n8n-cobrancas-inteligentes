@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="banner-n8n.jpg" alt="Banner do projeto n8n Cobranças Inteligentes" width="100%">
+  <img src="./Storyboard%20Neon%20de%20Cobran%C3%A7as%20Inteligentes.gif" alt="Storyboard Neon de Cobranças Inteligentes" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/n8n-workflow-FF6584?style=for-the-badge&logo=n8n&logoColor=white" alt="n8n">
-  <img src="https://img.shields.io/badge/Google%20Sheets-integração-34A853?style=for-the-badge&logo=googlesheets&logoColor=white" alt="Google Sheets">
-  <img src="https://img.shields.io/badge/Gmail-integração-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Gmail">
-  <img src="https://img.shields.io/badge/Documentação-SKILL.md-2563EB?style=for-the-badge&logo=markdown&logoColor=white" alt="SKILL.md">
+  <img src="https://img.shields.io/badge/n8n-Workflow-FF6584?style=flat-square&logo=n8n&logoColor=white" alt="n8n">
+  <img src="https://img.shields.io/badge/Google%20Sheets-Dados-34A853?style=flat-square&logo=googlesheets&logoColor=white" alt="Google Sheets">
+  <img src="https://img.shields.io/badge/Gmail-Notifica%C3%A7%C3%B5es-EA4335?style=flat-square&logo=gmail&logoColor=white" alt="Gmail">
+  <img src="https://img.shields.io/badge/Docs-SKILL.md-2563EB?style=flat-square&logo=markdown&logoColor=white" alt="SKILL.md">
 </p>
 
 # Cobranças Inteligentes

@@ -64,6 +64,14 @@ Resultados da última execução:
 - Pacote expandido em ambiente temporário e validado.
 - Manifesto confirma ausência de credenciais reais.
 
+## Evidências finais da versão 2.2.0
+
+- Pull Request: `https://github.com/Rafael-TOZATO/n8n-cobrancas-inteligentes/pull/6`
+- Merge: `d193211e8e09ab9afaf78203b1c290a94c073927`
+- Release: `https://github.com/Rafael-TOZATO/n8n-cobrancas-inteligentes/releases/tag/v2.2.0`
+- CI da PR #6: jobs `validate` aprovados.
+- Integrações reais: não executadas; evidência externa pendente.
+
 ## Evidências de versionamento
 
 - Commit da implementação: `2d0b8973e6a795aa5092f4a6371e907d70846185`

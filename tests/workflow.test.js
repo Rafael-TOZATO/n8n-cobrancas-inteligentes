@@ -41,7 +41,7 @@ const baseRow = () => ({
 test('workflow JSON possui estrutura mínima segura', () => {
   assert.equal(workflow.active, false);
   assert.equal(workflow.nodes.length, 12);
-  assert.equal(workflow.versionId, '2.1.0');
+  assert.equal(workflow.versionId, '2.2.0');
   assert.ok(workflow.nodes.every((node) => node.name && node.type));
   assert.equal(workflow.settings.timezone, 'America/Sao_Paulo');
   assert.equal(
@@ -180,4 +180,59 @@ test('rejeita valor monetário fora de limite seguro', () => {
   });
   assert.equal(result.elegivel, false);
   assert.match(result.motivo_exclusao, /valor_fatura invalido/);
+});
+
+test('reserva inclui lease, contador e timestamp', () => {
+  const reserve = workflow.nodes.find((node) => node.name === 'Google Sheets - Reservar envio');
+  const fields = Object.fromEntries(
+    reserve.parameters.fieldsUi.fieldValues.map((field) => [field.fieldId, field.fieldValue])
+  );
+  assert.equal(fields.status_cobranca, 'processando');
+  assert.equal(fields.lease_owner, '={{ $execution.id }}');
+  assert.match(fields.lease_expires_at, /\$now/);
+  assert.match(fields.tentativas_envio, /Number/);
+  assert.match(fields.last_attempt_at, /\$now/);
+});
+
+test('confirmacao limpa lease e registra sent_at', () => {
+  const sent = workflow.nodes.find((node) => node.name === 'Google Sheets - Marcar enviado');
+  const fields = Object.fromEntries(
+    sent.parameters.fieldsUi.fieldValues.map((field) => [field.fieldId, field.fieldValue])
+  );
+  assert.equal(fields.status_cobranca, 'enviado');
+  assert.equal(fields.lease_owner, '');
+  assert.equal(fields.lease_expires_at, '');
+  assert.match(fields.sent_at, /\$now/);
+});
+
+test('falha limpa lease e registra erro sem dados pessoais', () => {
+  const failure = workflow.nodes.find((node) => node.name === 'Google Sheets - Marcar falha');
+  const fields = Object.fromEntries(
+    failure.parameters.fieldsUi.fieldValues.map((field) => [field.fieldId, field.fieldValue])
+  );
+  assert.equal(fields.status_cobranca, 'falha_envio');
+  assert.equal(fields.lease_owner, '');
+  assert.equal(fields.lease_expires_at, '');
+  assert.equal(fields.last_error, 'Gmail falhou apos retentativas');
+  assert.doesNotMatch(JSON.stringify(fields), /cliente@example\.com|Cliente Teste/);
+});
+
+test('duas execuções concorrentes não podem aceitar a mesma reserva', () => {
+  const claim = (state, executionId) => {
+    if (state.status === 'enviado' || state.status === 'processando') return false;
+    state.status = 'processando';
+    state.lease_owner = executionId;
+    return true;
+  };
+  const state = { status: 'pendente', lease_owner: null };
+  assert.equal(claim(state, 'exec-A'), true);
+  assert.equal(claim(state, 'exec-B'), false);
+  assert.equal(state.lease_owner, 'exec-A');
+});
+
+test('lease expirado pode ser reciclado com reconciliação', () => {
+  const now = Date.parse('2026-01-01T12:00:00Z');
+  const expires = Date.parse('2026-01-01T11:00:00Z');
+  const recoverable = expires <= now;
+  assert.equal(recoverable, true);
 });

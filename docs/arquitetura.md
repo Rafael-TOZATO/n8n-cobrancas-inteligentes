@@ -35,6 +35,12 @@ A chave técnica é `id_fatura`. Antes do Gmail, o workflow tenta atualizar o re
 
 Uma falha do Gmail é registrada como `falha_envio`. Falha parcial entre Gmail e confirmação exige reconciliação manual; o workflow não reenvia automaticamente nesse estado.
 
+## Concorrência e leases
+
+Cada reserva usa `lease_owner`, `lease_expires_at` e `tentativas_envio`. O lease possui validade inicial de uma hora e impede que execuções futuras tratem o registro como elegível.
+
+Google Sheets não oferece compare-and-set transacional. Portanto, a proteção é cooperativa e exige reconciliação: registros em `processando` com lease expirado devem ser reconciliados antes da nova reserva. Não há garantia de atomicidade entre duas atualizações simultâneas sem um banco ou API com transação.
+
 ## Retentativas
 
 | Integração | Retentativas | Intervalo |

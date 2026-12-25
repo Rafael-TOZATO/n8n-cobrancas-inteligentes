@@ -29,6 +29,15 @@ if (workflow.active !== false) {
   errors.push('O workflow precisa permanecer desativado até homologação');
 }
 
+if (workflow.versionId !== '2.1.0') {
+  errors.push('Versão esperada do workflow: 2.1.0');
+}
+
+const validationNode = workflow.nodes.find((node) => node.name === 'Code - Validar e Normalizar');
+if (!validationNode || validationNode.parameters.mode !== 'runOnceForEachItem') {
+  errors.push('Code - Validar e Normalizar deve usar runOnceForEachItem');
+}
+
 for (const node of workflow.nodes) {
   if (node.credentials) {
     for (const credential of Object.values(node.credentials)) {

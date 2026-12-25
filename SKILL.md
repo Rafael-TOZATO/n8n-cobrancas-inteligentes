@@ -42,7 +42,7 @@ status_cobranca
 | `pendente` | Elegível a avaliação |
 | `processando` | Reserva criada antes do envio |
 | `enviado` | Workflow recebeu sucesso do Gmail |
-| `falha_envio` | Gmail falhou após retentativas |
+| `falha_envio` | Gmail falhou após retentativas; exige reconciliação operacional |
 
 ## Fluxo obrigatório
 
@@ -65,6 +65,7 @@ status_cobranca
 - Nunca tratar envio como pagamento recebido.
 - Nunca reutilizar um `id_fatura`.
 - Nunca reexecutar manualmente sem revisar estados `processando`.
+- Nunca reprocessar `falha_envio` sem reconciliar a origem da falha.
 
 ## Comandos do repositório
 

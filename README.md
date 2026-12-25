@@ -15,7 +15,7 @@ Automação profissional para identificação, preparação e envio controlado d
 
 ## Estado atual
 
-- Versão da implementação: `2.0.0`
+- Versão da implementação: `2.1.0`
 - Workflow: desativado por padrão
 - Testes locais: aprovados
 - Integrações reais: não validadas neste repositório
@@ -28,6 +28,7 @@ Automação profissional para identificação, preparação e envio controlado d
 - Validação de `id_fatura`, e-mail, nome, data, valor e status
 - Exclusão de pagamentos automáticos por cartão
 - Exclusão de registros já enviados ou em processamento
+- Bloqueio de `falha_envio` até reconciliação operacional
 - Cálculo seguro de dias em atraso
 - Formatação monetária para BRL
 - Sanitização HTML
@@ -119,6 +120,9 @@ Cobertura atual:
 - fatura elegível
 - IDs, e-mails, nomes e valores inválidos
 - status já enviado
+- falha anterior sem reconciliação
+- datas impossíveis
+- limites de ID, nome, e-mail e valor
 - pagamento automático
 - vencimento futuro
 - status de pagamento

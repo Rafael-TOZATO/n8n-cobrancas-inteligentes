@@ -31,12 +31,13 @@ Auditoria estática do repositório, workflow n8n, documentação, testes locais
 | LGPD depende de política da organização | Alta | Documentação pendente do responsável |
 | Limites da conta Gmail não conhecidos | Média | Configurar por conta real |
 | Execução concorrente não tem lock transacional | Média | ID único reduz; reconciliar ambiente |
+| Integrações reais não executadas | Alta | Configurar n8n, Google Sheets e Gmail em homologação |
 
 ## Testes executados
 
 Resultados da última execução:
 
-- `npm test`: 8 testes aprovados, 0 falhas.
+- `npm test`: versão 2.1.0 com 12 testes aprovados, 0 falhas.
 - `npm run validate`: workflow válido com 12 nós.
 - `git diff --check`: sem problemas de whitespace.
 

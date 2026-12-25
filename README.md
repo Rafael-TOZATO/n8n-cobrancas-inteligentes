@@ -114,7 +114,7 @@ npm test
 npm run validate
 ```
 
-Versão mínima requerida pelo Node.js `node:sqlite`: `22.5+`.
+Versão mínima requerida pelo backend `node:sqlite`: `24+`.
 
 ## Importação no n8n
 

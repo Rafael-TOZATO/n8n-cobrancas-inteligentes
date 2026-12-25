@@ -4,7 +4,7 @@
   "private": true,
   "description": "Workflow n8n para cobrança inteligente por e-mail",
   "engines": {
-    "node": ">=22.5"
+    "node": ">=24"
   },
   "scripts": {
     "test": "node --test tests/*.test.js",

@@ -92,7 +92,7 @@ Não foram executadas chamadas reais ao Google Sheets ou Gmail. Nenhum e-mail ou
 - Sincronização HTTP antes da reserva atômica.
 - Preservação explícita de `id_fatura`, nome, e-mail e valores entre respostas HTTP.
 - Rotas de erro para reconciliação após falhas de reserva, confirmação ou registro de falha.
-- README, Dockerfile e CI alinhados ao Node.js 22.5+.
+- README, Dockerfile e CI alinhados ao Node.js 24+.
 
 - Testes a partir do repositório: 25 aprovados, 0 reprovados.
 - Testes a partir do ZIP extraído: 25 aprovados, 0 reprovados.

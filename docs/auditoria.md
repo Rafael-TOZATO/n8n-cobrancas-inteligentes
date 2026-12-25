@@ -47,6 +47,13 @@ Resultados da última execução:
 - Validação estrutural em `scripts/validate-workflow.js`.
 - Nenhuma credencial real foi incorporada ao repositório.
 
+## Evidências de versionamento
+
+- Commit da implementação: `2d0b8973e6a795aa5092f4a6371e907d70846185`
+- Pull Request publicada: `https://github.com/Rafael-TOZATO/n8n-cobrancas-inteligentes/pull/2`
+- Merge integrado: `cb2af6851bfca75fd67bb170c1243f6594b0fedb`
+- CI do merge: job `validate` aprovado em `51849748246` e `51849806208`.
+
 ## Integrações reais
 
 Não foram executadas chamadas reais ao Google Sheets ou Gmail. Nenhum e-mail ou operação financeira foi produzido.

@@ -54,6 +54,10 @@ Resultados da última execução:
 - Pull Request publicada: `https://github.com/Rafael-TOZATO/n8n-cobrancas-inteligentes/pull/2`
 - Merge integrado: `cb2af6851bfca75fd67bb170c1243f6594b0fedb`
 - CI do merge: job `validate` aprovado em `51849748246` e `51849806208`.
+- Commit da versão 2.1.0: `cae417ef86665a1c0f0dcb75f6747df45bf3493c`
+- Pull Request da versão 2.1.0: `https://github.com/Rafael-TOZATO/n8n-cobrancas-inteligentes/pull/4`
+- Merge da versão 2.1.0: `8eff84bfb74a887d9fba525826c99cd546020d0c`
+- CI da versão 2.1.0: jobs `validate` aprovados em `51851292341` e `51851314202`.
 
 ## Integrações reais
 

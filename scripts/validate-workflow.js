@@ -29,8 +29,8 @@ if (workflow.active !== false) {
   errors.push('O workflow precisa permanecer desativado até homologação');
 }
 
-if (workflow.versionId !== '2.1.0') {
-  errors.push('Versão esperada do workflow: 2.1.0');
+if (workflow.versionId !== '2.2.0') {
+  errors.push('Versão esperada do workflow: 2.2.0');
 }
 
 const validationNode = workflow.nodes.find((node) => node.name === 'Code - Validar e Normalizar');

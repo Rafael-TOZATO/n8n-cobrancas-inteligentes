@@ -33,6 +33,12 @@ data_vencimento
 status_pagamento
 valor_fatura
 status_cobranca
+lease_owner
+lease_expires_at
+tentativas_envio
+last_attempt_at
+sent_at
+last_error
 ```
 
 ## Estados de cobrança
@@ -54,6 +60,7 @@ status_cobranca
 6. Enviar pelo Gmail.
 7. Confirmar `enviado` ou registrar `falha_envio`.
 8. Tratar cada falha como uma ocorrência auditável.
+9. Aplicar reconciliação antes de reciclar leases expirados.
 
 ## Regras operacionais
 

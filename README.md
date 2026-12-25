@@ -15,7 +15,7 @@ Automação profissional para identificação, preparação e envio controlado d
 
 ## Estado atual
 
-- Versão da implementação: `2.1.0`
+- Versão da implementação: `2.2.0`
 - Workflow: desativado por padrão
 - Testes locais: aprovados
 - Integrações reais: não validadas neste repositório
@@ -29,6 +29,7 @@ Automação profissional para identificação, preparação e envio controlado d
 - Exclusão de pagamentos automáticos por cartão
 - Exclusão de registros já enviados ou em processamento
 - Bloqueio de `falha_envio` até reconciliação operacional
+- Reserva por lease com `lease_owner`, `lease_expires_at` e contador de tentativas
 - Cálculo seguro de dias em atraso
 - Formatação monetária para BRL
 - Sanitização HTML
@@ -66,6 +67,12 @@ Consulte `docs/arquitetura.md` para fluxo detalhado, estados e garantia de recup
 | `status_pagamento` | Texto | Deve ser exatamente `inadimplente` |
 | `valor_fatura` | Número ou texto monetário | Formatação BRL |
 | `status_cobranca` | Texto | Estados `pendente`, `processando`, `enviado`, `falha_envio` |
+| `lease_owner` | Texto | Identificador da execução que reservou o registro |
+| `lease_expires_at` | ISO 8601 | Expiração da reserva |
+| `tentativas_envio` | Número | Contador de tentativas |
+| `last_attempt_at` | ISO 8601 | Última tentativa |
+| `sent_at` | ISO 8601 | Confirmação do Gmail |
+| `last_error` | Texto seguro | Categoria funcional da falha |
 
 ## Instalação
 
@@ -129,6 +136,12 @@ Cobertura atual:
 - escapamento HTML
 - chave única em reservas e confirmações
 - integridade das conexões
+- datas impossíveis
+- limites de campos
+- lease e reconciliação
+- concorrência cooperativa
+- lease e reconciliação de estado
+- concorrência de reserva por estado
 
 ## Homologação
 
@@ -155,7 +168,9 @@ Detalhes em `docs/homologacao.md`.
 README.md
 SKILL.md
 package.json
+.github/
 .gitignore
+CHANGELOG.md
 workflow-cobrancas-inteligentes.json
 scripts/
   validate-workflow.js

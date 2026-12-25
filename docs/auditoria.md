@@ -31,6 +31,7 @@ Auditoria estática do repositório, workflow n8n, documentação, testes locais
 | LGPD depende de política da organização | Alta | Documentação pendente do responsável |
 | Limites da conta Gmail não conhecidos | Média | Configurar por conta real |
 | Execução concorrente não tem lock transacional | Média | ID único reduz; reconciliar ambiente |
+| Google Sheets não oferece compare-and-set nativo | Alta | Lease cooperativo e reconciliação manual obrigatórios |
 | Integrações reais não executadas | Alta | Configurar n8n, Google Sheets e Gmail em homologação |
 
 ## Testes executados
@@ -47,6 +48,21 @@ Resultados da última execução:
 - Testes nativos do Node.js em `tests/workflow.test.js`.
 - Validação estrutural em `scripts/validate-workflow.js`.
 - Nenhuma credencial real foi incorporada ao repositório.
+
+## Auditoria da versão 2.2.0
+
+- Suite ampliada: 17 testes aprovados, 0 falhas.
+- Validação estrutural: 12 nós, 9 fontes de conexão.
+- Lease cooperativo, timestamps e reconciliação incluídos.
+- Google Sheets não possui compare-and-set; concorrência absoluta permanece pendente de backend transacional.
+- Integrações reais n8n, Google Sheets e Gmail não executadas neste ambiente.
+
+## Pacote comercial
+
+- Arquivo: `n8n-cobrancas-inteligentes-2.2.0.zip`
+- SHA-256: `37614e528ae27c45d052ee1bedb81624e63acd39b0203c6f589750d1bd8b0dbc`
+- Pacote expandido em ambiente temporário e validado.
+- Manifesto confirma ausência de credenciais reais.
 
 ## Evidências de versionamento
 

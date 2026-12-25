@@ -31,6 +31,9 @@ npm run validate
 | H09 | Gmail indisponível | retentativas e `falha_envio` |
 | H10 | falha na confirmação | ocorrência registrada sem reenvio automático |
 | H11 | reexecução após sucesso | nenhum novo envio |
+| C01 | duas execuções concorrentes | somente uma reserva cooperativa aceita |
+| C02 | lease expirado | exige reconciliação antes de reprocessar |
+| C03 | interrupção após Gmail | não reenviar; reconciliar planilha |
 
 ## Aprovação
 

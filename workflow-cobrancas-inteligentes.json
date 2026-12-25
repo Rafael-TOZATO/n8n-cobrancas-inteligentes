@@ -123,6 +123,22 @@
             {
               "fieldId": "status_cobranca",
               "fieldValue": "processando"
+            },
+            {
+              "fieldId": "lease_owner",
+              "fieldValue": "={{ $execution.id }}"
+            },
+            {
+              "fieldId": "lease_expires_at",
+              "fieldValue": "={{ $now.plus({ hours: 1 }).toISO() }}"
+            },
+            {
+              "fieldId": "tentativas_envio",
+              "fieldValue": "={{ Number($json.tentativas_envio || 0) + 1 }}"
+            },
+            {
+              "fieldId": "last_attempt_at",
+              "fieldValue": "={{ $now.toISO() }}"
             }
           ]
         },
@@ -208,6 +224,18 @@
             {
               "fieldId": "status_cobranca",
               "fieldValue": "enviado"
+            },
+            {
+              "fieldId": "sent_at",
+              "fieldValue": "={{ $now.toISO() }}"
+            },
+            {
+              "fieldId": "lease_owner",
+              "fieldValue": ""
+            },
+            {
+              "fieldId": "lease_expires_at",
+              "fieldValue": ""
             }
           ]
         },
@@ -253,6 +281,22 @@
             {
               "fieldId": "status_cobranca",
               "fieldValue": "falha_envio"
+            },
+            {
+              "fieldId": "lease_owner",
+              "fieldValue": ""
+            },
+            {
+              "fieldId": "lease_expires_at",
+              "fieldValue": ""
+            },
+            {
+              "fieldId": "last_error",
+              "fieldValue": "Gmail falhou apos retentativas"
+            },
+            {
+              "fieldId": "last_attempt_at",
+              "fieldValue": "={{ $now.toISO() }}"
             }
           ]
         },
@@ -445,6 +489,6 @@
     "timezone": "America/Sao_Paulo"
   },
   "active": false,
-  "versionId": "2.1.0",
+  "versionId": "2.2.0",
   "tags": []
 }

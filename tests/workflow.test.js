@@ -1,0 +1,135 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const root = path.resolve(__dirname, '..');
+const workflowPath = path.join(root, 'workflow-cobrancas-inteligentes.json');
+const workflow = JSON.parse(fs.readFileSync(workflowPath, 'utf8'));
+
+function runCodeNode(name, json) {
+  const node = workflow.nodes.find((item) => item.name === name);
+  assert.ok(node, `Nó não encontrado: ${name}`);
+  const context = {
+    Date,
+    Math,
+    Number,
+    String,
+    console
+  };
+  const fn = vm.runInNewContext(
+    `(function($json) { ${node.parameters.jsCode}\n})`,
+    context
+  );
+  return fn(json);
+}
+
+const baseRow = () => ({
+  id_fatura: 'FAT-001',
+  nome: 'Cliente Teste',
+  email: 'cliente@example.com',
+  forma_pagamento: 'boleto',
+  data_vencimento: '2020-01-01',
+  status_pagamento: 'inadimplente',
+  valor_fatura: '1.234,56',
+  status_cobranca: 'pendente'
+});
+
+test('workflow JSON possui estrutura mínima segura', () => {
+  assert.equal(workflow.active, false);
+  assert.equal(workflow.nodes.length, 12);
+  assert.ok(workflow.nodes.every((node) => node.name && node.type));
+  assert.equal(workflow.settings.timezone, 'America/Sao_Paulo');
+
+  for (const node of workflow.nodes) {
+    if (node.credentials) {
+      for (const credential of Object.values(node.credentials)) {
+        assert.equal(credential.id, 'SUBSTITUIR');
+      }
+    }
+  }
+});
+
+test('registra uma fatura elegível válida', () => {
+  const result = runCodeNode('Code - Validar e Normalizar', baseRow());
+  assert.equal(result.elegivel, true);
+  assert.equal(result.email, 'cliente@example.com');
+  assert.equal(result.valor_normalizado, 1234.56);
+  assert.equal(result.motivo_exclusao, '');
+  assert.ok(result.dias_atraso > 0);
+});
+
+test('bloqueia id, email, nome e valor inválidos', () => {
+  const row = baseRow();
+  row.id_fatura = '';
+  row.email = 'email-invalido';
+  row.nome = '';
+  row.valor_fatura = 'abc';
+
+  const result = runCodeNode('Code - Validar e Normalizar', row);
+  assert.equal(result.elegivel, false);
+  assert.match(result.motivo_exclusao, /id_fatura ausente/);
+  assert.match(result.motivo_exclusao, /email invalido/);
+  assert.match(result.motivo_exclusao, /nome ausente/);
+  assert.match(result.motivo_exclusao, /valor_fatura invalido/);
+});
+
+test('bloqueia status já enviado, pagamento automático e vencimento futuro', () => {
+  for (const changes of [
+    { status_cobranca: 'enviado' },
+    { forma_pagamento: 'cartao_automatico' },
+    { data_vencimento: '2099-01-01' }
+  ]) {
+    const row = { ...baseRow(), ...changes };
+    const result = runCodeNode('Code - Validar e Normalizar', row);
+    assert.equal(result.elegivel, false);
+  }
+});
+
+test('bloqueia status de pagamento não inadimplente', () => {
+  const row = baseRow();
+  row.status_pagamento = 'pago';
+  const result = runCodeNode('Code - Validar e Normalizar', row);
+  assert.equal(result.elegivel, false);
+  assert.match(result.motivo_exclusao, /status_pagamento nao elegivel/);
+});
+
+test('escapa HTML de nome e valor na mensagem', () => {
+  const row = {
+    ...baseRow(),
+    nome: '<script>alert("x")</script>',
+    valor_normalizado: 1234.56,
+    dias_atraso: 10
+  };
+  const result = runCodeNode('Code - Template HTML seguro', row);
+  assert.doesNotMatch(result.html_corpo, /<script>/);
+  assert.match(result.html_corpo, /&lt;script&gt;/);
+  assert.match(result.html_corpo, /&quot;x&quot;/);
+  assert.match(result.valor_formatado, /R\$/);
+});
+
+test('workflow contém reserva e confirmação por id_fatura', () => {
+  const reserve = workflow.nodes.find((node) => node.name === 'Google Sheets - Reservar envio');
+  const sent = workflow.nodes.find((node) => node.name === 'Google Sheets - Marcar enviado');
+  const failure = workflow.nodes.find((node) => node.name === 'Google Sheets - Marcar falha');
+  assert.equal(reserve.parameters.columnToMatchOn, 'id_fatura');
+  assert.equal(sent.parameters.columnToMatchOn, 'id_fatura');
+  assert.equal(failure.parameters.columnToMatchOn, 'id_fatura');
+  assert.equal(reserve.parameters.fieldsUi.fieldValues[0].fieldValue, 'processando');
+  assert.equal(sent.parameters.fieldsUi.fieldValues[0].fieldValue, 'enviado');
+  assert.equal(failure.parameters.fieldsUi.fieldValues[0].fieldValue, 'falha_envio');
+});
+
+test('todos os destinos de conexão existem', () => {
+  const names = new Set(workflow.nodes.map((node) => node.name));
+  for (const outputs of Object.values(workflow.connections)) {
+    for (const output of outputs.main || []) {
+      for (const connection of output || []) {
+        assert.ok(names.has(connection.node), `Destino inexistente: ${connection.node}`);
+      }
+    }
+  }
+});

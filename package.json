@@ -1,14 +1,16 @@
 {
   "name": "n8n-cobrancas-inteligentes",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "description": "Workflow n8n para cobrança inteligente por e-mail",
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "scripts": {
     "test": "node --test tests/*.test.js",
     "validate": "node scripts/validate-workflow.js",
+    "backend": "node backend/server.js",
+    "test:backend": "node --test tests/backend.test.js",
     "package:dist": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-package.ps1"
   }
 }

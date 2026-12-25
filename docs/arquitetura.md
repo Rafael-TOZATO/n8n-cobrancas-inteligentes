@@ -41,6 +41,10 @@ Cada reserva usa `lease_owner`, `lease_expires_at` e `tentativas_envio`. O lease
 
 Google Sheets não oferece compare-and-set transacional. Portanto, a proteção é cooperativa e exige reconciliação: registros em `processando` com lease expirado devem ser reconciliados antes da nova reserva. Não há garantia de atomicidade entre duas atualizações simultâneas sem um banco ou API com transação.
 
+## Backend transacional implementado
+
+O backend SQLite usa `BEGIN IMMEDIATE`, chave primária `id_fatura`, índices de estado/lease e tabela de eventos. Claims, confirmações e falhas são serializados no banco. O n8n chama o backend por HTTP antes e depois do Gmail.
+
 ## Retentativas
 
 | Integração | Retentativas | Intervalo |

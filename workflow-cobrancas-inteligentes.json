@@ -105,7 +105,87 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.COBRANCAS_BACKEND_URL }}/v1/claims/{{ $json.id_fatura }}",
+        "url": "={{ $env.COBRANCAS_BACKEND_URL }}/v1/invoices",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.COBRANCAS_API_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ id_fatura: $json.id_fatura, nome: $json.nome, email: $json.email, forma_pagamento: $json.forma_pagamento, data_vencimento: $json.data_vencimento, status_pagamento: $json.status_pagamento, valor_fatura: $json.valor_normalizado, execution_id: String($execution.id) }) }}"
+      },
+      "id": "a1b2c3d4-0013-4000-8000-000000000013",
+      "name": "Backend - Sincronizar fatura",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        500
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ctx-id-fatura",
+              "name": "id_fatura",
+              "type": "string",
+              "value": "={{ $('Code - Validar e Normalizar').item.json.id_fatura }}"
+            },
+            {
+              "id": "ctx-nome",
+              "name": "nome",
+              "type": "string",
+              "value": "={{ $('Code - Validar e Normalizar').item.json.nome }}"
+            },
+            {
+              "id": "ctx-email",
+              "name": "email",
+              "type": "string",
+              "value": "={{ $('Code - Validar e Normalizar').item.json.email }}"
+            },
+            {
+              "id": "ctx-valor",
+              "name": "valor_normalizado",
+              "type": "number",
+              "value": "={{ $('Code - Validar e Normalizar').item.json.valor_normalizado }}"
+            },
+            {
+              "id": "ctx-dias",
+              "name": "dias_atraso",
+              "type": "number",
+              "value": "={{ $('Code - Validar e Normalizar').item.json.dias_atraso }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0017-4000-8000-000000000017",
+      "name": "Set - Preservar contexto fatura",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        850,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.COBRANCAS_BACKEND_URL }}/v1/claims/{{ $('Code - Validar e Normalizar').item.json.id_fatura }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -120,7 +200,7 @@
         "rawContentType": "application/json",
         "body": "={{ JSON.stringify({ execution_id: String($execution.id), lease_minutes: 60 }) }}"
       },
-      "id": "a1b2c3d4-0013-4000-8000-000000000013",
+      "id": "a1b2c3d4-0016-4000-8000-000000000016",
       "name": "Backend - Reservar atomicamente",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -148,7 +228,7 @@
           "mode": "list"
         },
         "columnToMatchOn": "id_fatura",
-        "valueToMatchOn": "={{ $json.id_fatura }}",
+        "valueToMatchOn": "={{ $('Set - Preservar contexto fatura').item.json.id_fatura }}",
         "fieldsUi": {
           "fieldValues": [
             {
@@ -237,7 +317,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.COBRANCAS_BACKEND_URL }}/v1/claims/{{ $json.id_fatura }}/sent",
+        "url": "={{ $env.COBRANCAS_BACKEND_URL }}/v1/claims/{{ $('Set - Preservar contexto fatura').item.json.id_fatura }}/sent",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -268,7 +348,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.COBRANCAS_BACKEND_URL }}/v1/claims/{{ $json.id_fatura }}/failed",
+        "url": "={{ $env.COBRANCAS_BACKEND_URL }}/v1/claims/{{ $('Set - Preservar contexto fatura').item.json.id_fatura }}/failed",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -311,7 +391,7 @@
           "mode": "list"
         },
         "columnToMatchOn": "id_fatura",
-        "valueToMatchOn": "={{ $json.id_fatura }}",
+        "valueToMatchOn": "={{ $('Set - Preservar contexto fatura').item.json.id_fatura }}",
         "fieldsUi": {
           "fieldValues": [
             {
@@ -368,7 +448,7 @@
           "mode": "list"
         },
         "columnToMatchOn": "id_fatura",
-        "valueToMatchOn": "={{ $json.id_fatura }}",
+        "valueToMatchOn": "={{ $('Set - Preservar contexto fatura').item.json.id_fatura }}",
         "fieldsUi": {
           "fieldValues": [
             {
@@ -500,7 +580,25 @@
       "main": [
         [
           {
+            "node": "Backend - Sincronizar fatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backend - Sincronizar fatura": {
+      "main": [
+        [
+          {
             "node": "Backend - Reservar atomicamente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code - Registrar falha reserva",
             "type": "main",
             "index": 0
           }
@@ -511,12 +609,29 @@
       "main": [
         [
           {
-            "node": "Google Sheets - Reservar envio",
+            "node": "Set - Preservar contexto fatura",
             "type": "main",
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Code - Registrar falha reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Preservar contexto fatura": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Reservar envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Google Sheets - Reservar envio": {
@@ -575,7 +690,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Code - Registrar falha confirmacao",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Backend - Registrar falha": {
@@ -587,7 +708,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Code - Registrar falha confirmacao",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Google Sheets - Marcar enviado": {
@@ -618,6 +745,6 @@
     "timezone": "America/Sao_Paulo"
   },
   "active": false,
-  "versionId": "2.3.0",
+  "versionId": "2.3.1",
   "tags": []
 }

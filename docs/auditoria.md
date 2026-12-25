@@ -87,6 +87,17 @@ Resultados da última execução:
 
 Não foram executadas chamadas reais ao Google Sheets ou Gmail. Nenhum e-mail ou operação financeira foi produzido.
 
+## Auditoria da versão 2.3.1
+
+- Sincronização HTTP antes da reserva atômica.
+- Preservação explícita de `id_fatura`, nome, e-mail e valores entre respostas HTTP.
+- Rotas de erro para reconciliação após falhas de reserva, confirmação ou registro de falha.
+- README, Dockerfile e CI alinhados ao Node.js 22.5+.
+
+- Testes a partir do repositório: 25 aprovados, 0 reprovados.
+- Testes a partir do ZIP extraído: 25 aprovados, 0 reprovados.
+- Pacote 2.3.1: SHA-256 `23c84eb3149807f3fe9bc9a48ab74af6a0c9f846406845b5693b1b27a4a0b627`.
+
 ## Auditoria da versão 2.3.0
 
 - Backend SQLite transacional implementado.

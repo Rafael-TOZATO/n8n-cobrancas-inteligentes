@@ -46,6 +46,10 @@
         220,
         500
       ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput",
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "SUBSTITUIR",
@@ -55,29 +59,11 @@
     },
     {
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "typeValidation": "strict"
-          },
-          "combinator": "and",
-          "conditions": [
-            {
-              "id": "cond-email-1",
-              "leftValue": "={{ $json.email }}",
-              "rightValue": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
-              "operator": {
-                "type": "string",
-                "operation": "regex"
-              }
-            }
-          ]
-        },
-        "options": {}
+        "jsCode": "const strip = (value) => String(value ?? '').trim();\nconst normalizeText = (value) => strip(value).normalize('NFD').replace(/\\p{Diacritic}/gu, '').toLowerCase();\nconst validEmail = (value) => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(strip(value));\nconst parseMoney = (value) => {\n  if (typeof value === 'number' && Number.isFinite(value)) return value;\n  if (typeof value !== 'string') return NaN;\n  const clean = value.replace(/R\\$/gi, '').replace(/\\s/g, '').replace(/\\./g, '').replace(',', '.');\n  return Number(clean);\n};\nconst parseDate = (value) => {\n  const text = strip(value);\n  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(text)) return new Date(text + 'T00:00:00Z');\n  const parsed = new Date(text);\n  return Number.isNaN(parsed.getTime()) ? null : parsed;\n};\nconst row = $json;\nconst id = strip(row.id_fatura);\nconst email = strip(row.email).toLowerCase();\nconst nome = strip(row.nome);\nconst due = parseDate(row.data_vencimento);\nconst value = parseMoney(row.valor_fatura);\nconst paymentStatus = normalizeText(row.status_pagamento);\nconst collectionStatus = normalizeText(row.status_cobranca);\nconst paymentMethod = normalizeText(row.forma_pagamento);\nconst now = new Date();\nconst reasons = [];\nif (!id) reasons.push('id_fatura ausente');\nif (!validEmail(email)) reasons.push('email invalido');\nif (!nome) reasons.push('nome ausente');\nif (!due) reasons.push('data_vencimento invalida');\nif (!Number.isFinite(value) || value <= 0) reasons.push('valor_fatura invalido');\nif (paymentStatus !== 'inadimplente') reasons.push('status_pagamento nao elegivel');\nif (paymentMethod === 'cartao automatico' || paymentMethod === 'cartao_automatico') reasons.push('pagamento automatico por cartao');\nif (['enviado', 'processando'].includes(collectionStatus)) reasons.push('registro ja processado');\nif (due && due.getTime() >= now.getTime()) reasons.push('fatura ainda nao vencida');\nconst eligible = reasons.length === 0;\nconst daysOverdue = eligible ? Math.max(0, Math.floor((now.getTime() - due.getTime()) / 86400000)) : null;\nreturn {\n  ...row,\n  id_fatura: id,\n  email,\n  nome,\n  elegivel: eligible,\n  motivo_exclusao: reasons.join('; '),\n  dias_atraso: daysOverdue,\n  valor_normalizado: eligible ? value : null,\n  audit_timestamp: now.toISOString()\n};"
       },
       "id": "a1b2c3d4-0003-4000-8000-000000000003",
-      "name": "Filter - Email valido",
-      "type": "n8n-nodes-base.filter",
+      "name": "Code - Validar e Normalizar",
+      "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         440,
@@ -94,12 +80,12 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "cond-cartao-1",
-              "leftValue": "={{ $json.forma_pagamento }}",
-              "rightValue": "cartao_automatico",
+              "id": "cond-elegivel-1",
+              "leftValue": "={{ $json.elegivel }}",
+              "rightValue": true,
               "operator": {
-                "type": "string",
-                "operation": "notEquals"
+                "type": "boolean",
+                "operation": "true"
               }
             }
           ]
@@ -107,7 +93,7 @@
         "options": {}
       },
       "id": "a1b2c3d4-0004-4000-8000-000000000004",
-      "name": "Filter - Sem pagamento automatico",
+      "name": "Filter - Apenas elegiveis",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2,
       "position": [
@@ -117,75 +103,57 @@
     },
     {
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "typeValidation": "strict"
-          },
-          "combinator": "and",
-          "conditions": [
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "SUBSTITUIR_PELO_ID_DA_PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Faturas",
+          "mode": "list"
+        },
+        "columnToMatchOn": "id_fatura",
+        "valueToMatchOn": "={{ $json.id_fatura }}",
+        "fieldsUi": {
+          "fieldValues": [
             {
-              "id": "cond-vencida-1",
-              "leftValue": "={{ $json.data_vencimento }}",
-              "rightValue": "={{ $now }}",
-              "operator": {
-                "type": "dateTime",
-                "operation": "before"
-              }
-            },
-            {
-              "id": "cond-vencida-2",
-              "leftValue": "={{ $json.status_pagamento }}",
-              "rightValue": "inadimplente",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
+              "fieldId": "status_cobranca",
+              "fieldValue": "processando"
             }
           ]
         },
         "options": {}
       },
       "id": "a1b2c3d4-0005-4000-8000-000000000005",
-      "name": "Filter - Faturas vencidas",
-      "type": "n8n-nodes-base.filter",
-      "typeVersion": 2,
+      "name": "Google Sheets - Reservar envio",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
       "position": [
         880,
         500
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SUBSTITUIR",
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
-        "mode": "manual",
-        "assignments": {
-          "assignments": [
-            {
-              "id": "set-1",
-              "name": "nome_cliente",
-              "type": "string",
-              "value": "={{ $json.nome }}"
-            },
-            {
-              "id": "set-2",
-              "name": "dias_atraso",
-              "type": "number",
-              "value": "={{ Math.floor((Date.now() - new Date($json.data_vencimento).getTime()) / 86400000) }}"
-            },
-            {
-              "id": "set-3",
-              "name": "valor_formatado",
-              "type": "string",
-              "value": "={{ $json.valor_fatura.toLocaleString('pt-BR', {style:'currency', currency:'BRL'}) }}"
-            }
-          ]
-        },
-        "options": {}
+        "jsCode": "const escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');\nconst nome = escapeHtml($json.nome);\nconst valor = Number($json.valor_normalizado).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });\nconst valorSeguro = escapeHtml(valor);\nconst dias = Math.max(0, Number($json.dias_atraso) || 0);\nconst html = `<p>Olá, ${nome},</p><p>Identificamos uma fatura em aberto no valor de <strong>${valorSeguro}</strong>, vencida há ${dias} dia(s).</p><p>Por favor, regularize o pagamento o quanto antes.</p>`;\nreturn { ...$json, nome_cliente: nome, valor_formatado: valorSeguro, html_corpo: html };"
       },
       "id": "a1b2c3d4-0006-4000-8000-000000000006",
-      "name": "Set - Variaveis da mensagem",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "name": "Code - Template HTML seguro",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         1100,
         500
@@ -193,32 +161,23 @@
     },
     {
       "parameters": {
-        "jsCode": "const html = `<p>Olá, ${$json.nome_cliente},</p><p>Identificamos uma fatura em aberto no valor de <strong>${$json.valor_formatado}</strong>, vencida há ${$json.dias_atraso} dia(s).</p><p>Por favor, regularize o pagamento o quanto antes.</p>`;\nreturn { ...$json, html_corpo: html };"
-      },
-      "id": "a1b2c3d4-0007-4000-8000-000000000007",
-      "name": "Code - Template HTML",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1320,
-        500
-      ]
-    },
-    {
-      "parameters": {
         "sendTo": "={{ $json.email }}",
-        "subject": "=Fatura em aberto – {{ $json.nome_cliente }}",
+        "subject": "=Fatura em aberto",
         "message": "={{ $json.html_corpo }}",
         "options": {}
       },
-      "id": "a1b2c3d4-0008-4000-8000-000000000008",
+      "id": "a1b2c3d4-0007-4000-8000-000000000007",
       "name": "Gmail - Enviar cobranca",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        1540,
+        1320,
         500
       ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
       "credentials": {
         "gmailOAuth2": {
           "id": "SUBSTITUIR",
@@ -240,8 +199,8 @@
           "value": "Faturas",
           "mode": "list"
         },
-        "columnToMatchOn": "email",
-        "valueToMatchOn": "={{ $json.email }}",
+        "columnToMatchOn": "id_fatura",
+        "valueToMatchOn": "={{ $json.id_fatura }}",
         "fieldsUi": {
           "fieldValues": [
             {
@@ -252,20 +211,108 @@
         },
         "options": {}
       },
-      "id": "a1b2c3d4-0009-4000-8000-000000000009",
+      "id": "a1b2c3d4-0008-4000-8000-000000000008",
       "name": "Google Sheets - Marcar enviado",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1760,
+        1540,
         500
       ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput",
       "credentials": {
         "googleSheetsOAuth2Api": {
           "id": "SUBSTITUIR",
           "name": "Google Sheets account"
         }
       }
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "SUBSTITUIR_PELO_ID_DA_PLANILHA",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Faturas",
+          "mode": "list"
+        },
+        "columnToMatchOn": "id_fatura",
+        "valueToMatchOn": "={{ $json.id_fatura }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "status_cobranca",
+              "fieldValue": "falha_envio"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0009-4000-8000-000000000009",
+      "name": "Google Sheets - Marcar falha",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1540,
+        700
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SUBSTITUIR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const audit = {\n  id_fatura: $json.id_fatura ?? null,\n  audit_timestamp: new Date().toISOString(),\n  resultado: 'falha_reservar_envio',\n  motivo: 'Nao foi possivel reservar o envio na planilha'\n};\nreturn { ...audit };"
+      },
+      "id": "a1b2c3d4-0010-4000-8000-000000000010",
+      "name": "Code - Registrar falha reserva",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const audit = {\n  id_fatura: $json.id_fatura ?? null,\n  audit_timestamp: new Date().toISOString(),\n  resultado: 'falha_confirmar_envio',\n  motivo: 'Gmail enviou ou tentou enviar, mas a confirmacao na planilha falhou'\n};\nreturn { ...audit };"
+      },
+      "id": "a1b2c3d4-0011-4000-8000-000000000011",
+      "name": "Code - Registrar falha confirmacao",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  id_fatura: $json.id_fatura ?? null,\n  audit_timestamp: new Date().toISOString(),\n  resultado: 'falha_leitura_planilha',\n  motivo: 'A leitura da planilha falhou apos retentativas'\n};"
+      },
+      "id": "a1b2c3d4-0012-4000-8000-000000000012",
+      "name": "Code - Registrar falha leitura",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        700
+      ]
     }
   ],
   "pinData": {},
@@ -285,58 +332,61 @@
       "main": [
         [
           {
-            "node": "Filter - Email valido",
+            "node": "Code - Validar e Normalizar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code - Registrar falha leitura",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Filter - Email valido": {
+    "Code - Validar e Normalizar": {
       "main": [
         [
           {
-            "node": "Filter - Sem pagamento automatico",
+            "node": "Filter - Apenas elegiveis",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Filter - Sem pagamento automatico": {
+    "Filter - Apenas elegiveis": {
       "main": [
         [
           {
-            "node": "Filter - Faturas vencidas",
+            "node": "Google Sheets - Reservar envio",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Filter - Faturas vencidas": {
+    "Google Sheets - Reservar envio": {
       "main": [
         [
           {
-            "node": "Set - Variaveis da mensagem",
+            "node": "Code - Template HTML seguro",
             "type": "main",
             "index": 0
           }
-        ]
-      ]
-    },
-    "Set - Variaveis da mensagem": {
-      "main": [
+        ],
         [
           {
-            "node": "Code - Template HTML",
+            "node": "Code - Registrar falha reserva",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code - Template HTML": {
+    "Code - Template HTML seguro": {
       "main": [
         [
           {
@@ -355,8 +405,44 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Google Sheets - Marcar falha",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
+    },
+    "Google Sheets - Marcar enviado": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Code - Registrar falha confirmacao",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets - Marcar falha": {
+      "main": [
+        [],
+        []
+      ]
     }
-  }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "timezone": "America/Sao_Paulo"
+  },
+  "active": false,
+  "versionId": "2.0.0",
+  "tags": []
 }

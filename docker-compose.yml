@@ -1,0 +1,39 @@
+services:
+  collection-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 8080
+      COLLECTION_DB: /data/collection.db
+      COLLECTION_API_TOKEN: ${COLLECTION_API_TOKEN:?defina COLLECTION_API_TOKEN}
+    volumes:
+      - collection-data:/data
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+  n8n:
+    image: docker.n8n.io/n8n
+    environment:
+      N8N_HOST: 127.0.0.1
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      GENERIC_TIMEZONE: America/Sao_Paulo
+      TZ: America/Sao_Paulo
+      COBRANCAS_BACKEND_URL: http://collection-backend:8080
+      COBRANCAS_API_TOKEN: ${COLLECTION_API_TOKEN:?defina COLLECTION_API_TOKEN}
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./workflow-cobrancas-inteligentes.json:/workflow-cobrancas-inteligentes.json:ro
+    ports:
+      - "127.0.0.1:5678:5678"
+    depends_on:
+      - collection-backend
+    restart: unless-stopped
+
+volumes:
+  collection-data:
+  n8n-data:

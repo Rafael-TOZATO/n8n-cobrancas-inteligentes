@@ -104,6 +104,37 @@
     },
     {
       "parameters": {
+        "method": "POST",
+        "url": "={{ $env.COBRANCAS_BACKEND_URL }}/v1/claims/{{ $json.id_fatura }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.COBRANCAS_API_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ execution_id: String($execution.id), lease_minutes: 60 }) }}"
+      },
+      "id": "a1b2c3d4-0013-4000-8000-000000000013",
+      "name": "Backend - Reservar atomicamente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        770,
+        500
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
         "resource": "sheet",
         "operation": "update",
         "documentId": {
@@ -202,6 +233,68 @@
           "name": "Gmail account"
         }
       }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.COBRANCAS_BACKEND_URL }}/v1/claims/{{ $json.id_fatura }}/sent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.COBRANCAS_API_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ execution_id: String($execution.id) }) }}"
+      },
+      "id": "a1b2c3d4-0014-4000-8000-000000000014",
+      "name": "Backend - Confirmar enviado",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1450,
+        500
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.COBRANCAS_BACKEND_URL }}/v1/claims/{{ $json.id_fatura }}/failed",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.COBRANCAS_API_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ execution_id: String($execution.id), error_code: \"gmail_failed\" }) }}"
+      },
+      "id": "a1b2c3d4-0015-4000-8000-000000000015",
+      "name": "Backend - Registrar falha",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1450,
+        700
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -407,11 +500,23 @@
       "main": [
         [
           {
-            "node": "Google Sheets - Reservar envio",
+            "node": "Backend - Reservar atomicamente",
             "type": "main",
             "index": 0
           }
         ]
+      ]
+    },
+    "Backend - Reservar atomicamente": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Reservar envio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     },
     "Google Sheets - Reservar envio": {
@@ -447,18 +552,42 @@
       "main": [
         [
           {
-            "node": "Google Sheets - Marcar enviado",
+            "node": "Backend - Confirmar enviado",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Google Sheets - Marcar falha",
+            "node": "Backend - Registrar falha",
             "type": "main",
             "index": 0
           }
         ]
+      ]
+    },
+    "Backend - Confirmar enviado": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Marcar enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Backend - Registrar falha": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Marcar falha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     },
     "Google Sheets - Marcar enviado": {
@@ -489,6 +618,6 @@
     "timezone": "America/Sao_Paulo"
   },
   "active": false,
-  "versionId": "2.2.0",
+  "versionId": "2.3.0",
   "tags": []
 }

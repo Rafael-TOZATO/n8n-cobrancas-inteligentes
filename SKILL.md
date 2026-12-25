@@ -50,6 +50,18 @@ last_error
 | `enviado` | Workflow recebeu sucesso do Gmail |
 | `falha_envio` | Gmail falhou após retentativas; exige reconciliação operacional |
 
+## Backend transacional
+
+Configure `COBRANCAS_BACKEND_URL` e `COBRANCAS_API_TOKEN` no ambiente n8n.
+
+Endpoints:
+
+- `POST /v1/invoices`: sincronizar fatura
+- `POST /v1/claims/{id_fatura}`: reservar atomicamente
+- `POST /v1/claims/{id_fatura}/sent`: confirmar envio
+- `POST /v1/claims/{id_fatura}/failed`: registrar falha
+- `POST /v1/reconcile`: reciclar leases expirados
+
 ## Fluxo obrigatório
 
 1. Ler todos os registros da aba `Faturas`.

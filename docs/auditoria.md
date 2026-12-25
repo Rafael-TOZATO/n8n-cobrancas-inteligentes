@@ -87,9 +87,42 @@ Resultados da última execução:
 
 Não foram executadas chamadas reais ao Google Sheets ou Gmail. Nenhum e-mail ou operação financeira foi produzido.
 
+## Auditoria da versão 2.3.0
+
+- Backend SQLite transacional implementado.
+- API HTTP com claim, sent, failed e reconcile.
+- Integração HTTP adicionada ao workflow n8n.
+- Testes reais de concorrência executados com SQLite em disco.
+- Teste HTTP real da API executado em processo local.
+- 24 testes aprovados; 0 reprovados.
+- Integrações reais n8n, Google Sheets e Gmail não executadas neste ambiente.
+
+## Pacote comercial 2.3.0
+
+- Inclui workflow, backend, testes, documentação, Docker Compose e script de instalação.
+- Foi expandido em diretório temporário e seus arquivos obrigatórios foram verificados.
+- Nenhuma credencial real foi incorporada.
+
+## Homologação local executada
+
+- Backend `/health`: HTTP 200.
+- API de sincronização: respondida com sucesso em SQLite local.
+- Reserva atômica: retornou `claimed`.
+- Confirmação: retornou `confirmed`.
+- Falha: retornou `failed` e bloqueou nova reserva.
+- Lease expirado: reconciliação retornou 1 registro em `falha_envio`.
+- Concorrência real SQLite: testada por workers com uma única reserva vencedora.
+
+## Integrações externas pendentes
+
+- n8n: instalação temporária via npm não inicializou no timeout disponível.
+- Docker: CLI não disponível neste ambiente.
+- Google Sheets: nenhuma credencial OAuth2 autenticada.
+- Gmail: nenhuma credencial OAuth2 autenticada.
+
 ## Prontidão
 
-- Prontidão técnica local: parcial
-- Prontidão para homologação: pronta após configuração n8n
-- Prontidão operacional: não aprovada
-- Prontidão comercial: não aprovada
+- Prontidão técnica local: aprovada
+- Prontidão para homologação: preparada
+- Prontidão operacional: não aprovada sem homologação externa
+- Prontidão comercial: não aprovada sem homologação real

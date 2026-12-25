@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
 $dist = Join-Path $root 'dist'
-$version = '2.2.0'
+$version = '2.3.0'
 $zipName = "n8n-cobrancas-inteligentes-$version.zip"
 $zipPath = Join-Path $dist $zipName
 
@@ -14,9 +14,13 @@ $items = @(
   'SKILL.md',
   'package.json',
   '.gitignore',
+  'Dockerfile',
+  'docker-compose.yml',
+  '.env.example',
   'workflow-cobrancas-inteligentes.json',
   'n8n-cobrancas-inteligentes.pdf',
   'scripts',
+  'backend',
   'tests',
   'docs'
 )
@@ -48,7 +52,8 @@ $manifest = @(
   'Versao=2.2.0',
   'Conteudo=n8n workflow, testes, scripts, Skill e documentacao',
   'Credenciais=Nenhuma credencial real inclusa',
-  'Homologacao=Integracoes reais pendentes'
+  'Homologacao=Integracoes reais pendentes',
+  'Backend=SQLite transacional com API HTTP local'
 )
 Set-Content -Encoding UTF8 -LiteralPath (Join-Path $stageRoot 'MANIFEST.txt') -Value $manifest
 

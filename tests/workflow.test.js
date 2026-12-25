@@ -40,8 +40,8 @@ const baseRow = () => ({
 
 test('workflow JSON possui estrutura mínima segura', () => {
   assert.equal(workflow.active, false);
-  assert.equal(workflow.nodes.length, 12);
-  assert.equal(workflow.versionId, '2.2.0');
+  assert.equal(workflow.nodes.length, 15);
+  assert.equal(workflow.versionId, '2.3.0');
   assert.ok(workflow.nodes.every((node) => node.name && node.type));
   assert.equal(workflow.settings.timezone, 'America/Sao_Paulo');
   assert.equal(
@@ -235,4 +235,18 @@ test('lease expirado pode ser reciclado com reconciliação', () => {
   const expires = Date.parse('2026-01-01T11:00:00Z');
   const recoverable = expires <= now;
   assert.equal(recoverable, true);
+});
+
+test('workflow integra backend transacional por HTTP', () => {
+  for (const name of [
+    'Backend - Reservar atomicamente',
+    'Backend - Confirmar enviado',
+    'Backend - Registrar falha'
+  ]) {
+    const node = workflow.nodes.find((item) => item.name === name);
+    assert.ok(node);
+    assert.equal(node.type, 'n8n-nodes-base.httpRequest');
+    assert.equal(node.parameters.method, 'POST');
+    assert.match(node.parameters.url, /COBRANCAS_BACKEND_URL/);
+  }
 });

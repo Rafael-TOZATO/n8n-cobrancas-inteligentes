@@ -15,8 +15,11 @@ const requiredNodes = [
   'Code - Validar e Normalizar',
   'Filter - Apenas elegiveis',
   'Google Sheets - Reservar envio',
+  'Backend - Reservar atomicamente',
   'Code - Template HTML seguro',
   'Gmail - Enviar cobranca',
+  'Backend - Confirmar enviado',
+  'Backend - Registrar falha',
   'Google Sheets - Marcar enviado',
   'Google Sheets - Marcar falha'
 ];
@@ -29,8 +32,8 @@ if (workflow.active !== false) {
   errors.push('O workflow precisa permanecer desativado até homologação');
 }
 
-if (workflow.versionId !== '2.2.0') {
-  errors.push('Versão esperada do workflow: 2.2.0');
+if (workflow.versionId !== '2.3.0') {
+  errors.push('Versão esperada do workflow: 2.3.0');
 }
 
 const validationNode = workflow.nodes.find((node) => node.name === 'Code - Validar e Normalizar');

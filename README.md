@@ -15,7 +15,7 @@ Automação profissional para identificação, preparação e envio controlado d
 
 ## Estado atual
 
-- Versão da implementação: `2.2.0`
+- Versão da implementação: `2.3.0`
 - Workflow: desativado por padrão
 - Testes locais: aprovados
 - Integrações reais: não validadas neste repositório
@@ -46,14 +46,43 @@ Schedule Trigger
   -> Google Sheets Ler
   -> Validar/Normalizar
   -> Filtrar elegíveis
+  -> Backend Reservar (SQLite transacional)
   -> Reservar envio (processando)
   -> Preparar HTML seguro
   -> Gmail
-       -> Marcar enviado
-       -> Marcar falha_envio
+       -> Backend Confirmar ou Registrar Falha
+       -> Google Sheets reflar estado
 ```
 
 Consulte `docs/arquitetura.md` para fluxo detalhado, estados e garantia de recuperação.
+
+## Backend transacional
+
+O projeto inclui uma API SQLite com operações de reserva, confirmação e reconciliação em transações `BEGIN IMMEDIATE`.
+
+```bash
+set COLLECTION_API_TOKEN=troque-por-token-secreto
+set COLLECTION_DB=collection.db
+npm run backend
+```
+
+Variáveis obrigatórias em produção:
+
+- `COLLECTION_API_TOKEN`: token Bearer da API
+- `COLLECTION_DB`: caminho do banco SQLite
+- `PORT`: porta HTTP, padrão `8080`
+- `HOST`: endereço de escuta, padrão `127.0.0.1`
+
+## Docker Compose
+
+Docker não estava disponível neste ambiente, mas o pacote inclui um Compose preparado:
+
+```bash
+copy .env.example .env
+docker compose up --build
+```
+
+O Compose inicia o backend em `127.0.0.1:8080` e o n8n em `127.0.0.1:5678`. Importar o workflow `workflow-cobrancas-inteligentes.json` na instância n8n antes da execução.
 
 ## Campos obrigatórios da planilha
 
@@ -140,6 +169,8 @@ Cobertura atual:
 - limites de campos
 - lease e reconciliação
 - concorrência cooperativa
+- concorrência real SQLite
+- API HTTP local
 - lease e reconciliação de estado
 - concorrência de reserva por estado
 

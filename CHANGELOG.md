@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0
+
+- Adiciona backend transacional SQLite com operações atômicas.
+- Adiciona API HTTP para reserva, confirmação, falha e reconciliação.
+- Integra os nós HTTP no workflow n8n.
+- Adiciona testes de concorrência real em workers SQLite.
+
 ## 2.2.0
 
 - Adiciona lease de reserva com `lease_owner` e `lease_expires_at`.

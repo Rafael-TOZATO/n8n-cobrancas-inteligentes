@@ -41,8 +41,13 @@ const baseRow = () => ({
 test('workflow JSON possui estrutura mínima segura', () => {
   assert.equal(workflow.active, false);
   assert.equal(workflow.nodes.length, 12);
+  assert.equal(workflow.versionId, '2.1.0');
   assert.ok(workflow.nodes.every((node) => node.name && node.type));
   assert.equal(workflow.settings.timezone, 'America/Sao_Paulo');
+  assert.equal(
+    workflow.nodes.find((node) => node.name === 'Code - Validar e Normalizar').parameters.mode,
+    'runOnceForEachItem'
+  );
 
   for (const node of workflow.nodes) {
     if (node.credentials) {
@@ -132,4 +137,47 @@ test('todos os destinos de conexão existem', () => {
       }
     }
   }
+});
+
+test('rejeita datas ISO impossíveis', () => {
+  for (const date of ['2024-02-30', '2023-13-01', '2024-00-10', 'not-a-date']) {
+    const result = runCodeNode('Code - Validar e Normalizar', {
+      ...baseRow(),
+      data_vencimento: date
+    });
+    assert.equal(result.elegivel, false);
+    assert.match(result.motivo_exclusao, /data_vencimento invalida/);
+  }
+});
+
+test('limita tamanho de ID, nome e e-mail', () => {
+  const row = {
+    ...baseRow(),
+    id_fatura: 'I'.repeat(129),
+    nome: 'N'.repeat(201),
+    email: `${'a'.repeat(250)}@example.com`
+  };
+  const result = runCodeNode('Code - Validar e Normalizar', row);
+  assert.equal(result.elegivel, false);
+  assert.match(result.motivo_exclusao, /id_fatura ausente ou invalido/);
+  assert.match(result.motivo_exclusao, /nome ausente ou invalido/);
+  assert.match(result.motivo_exclusao, /email invalido/);
+});
+
+test('exige reconciliação operacional após falha anterior', () => {
+  const result = runCodeNode('Code - Validar e Normalizar', {
+    ...baseRow(),
+    status_cobranca: 'falha_envio'
+  });
+  assert.equal(result.elegivel, false);
+  assert.match(result.motivo_exclusao, /reconciliação operacional/);
+});
+
+test('rejeita valor monetário fora de limite seguro', () => {
+  const result = runCodeNode('Code - Validar e Normalizar', {
+    ...baseRow(),
+    valor_fatura: 100000000001
+  });
+  assert.equal(result.elegivel, false);
+  assert.match(result.motivo_exclusao, /valor_fatura invalido/);
 });

@@ -40,8 +40,8 @@ const baseRow = () => ({
 
 test('workflow JSON possui estrutura mínima segura', () => {
   assert.equal(workflow.active, false);
-  assert.equal(workflow.nodes.length, 15);
-  assert.equal(workflow.versionId, '2.3.0');
+  assert.equal(workflow.nodes.length, 17);
+  assert.equal(workflow.versionId, '2.3.1');
   assert.ok(workflow.nodes.every((node) => node.name && node.type));
   assert.equal(workflow.settings.timezone, 'America/Sao_Paulo');
   assert.equal(
@@ -249,4 +249,21 @@ test('workflow integra backend transacional por HTTP', () => {
     assert.equal(node.parameters.method, 'POST');
     assert.match(node.parameters.url, /COBRANCAS_BACKEND_URL/);
   }
+});
+
+test('workflow sincroniza antes da reserva e preserva o contexto', () => {
+  const sync = workflow.nodes.find((node) => node.name === 'Backend - Sincronizar fatura');
+  const preserve = workflow.nodes.find((node) => node.name === 'Set - Preservar contexto fatura');
+  const sent = workflow.nodes.find((node) => node.name === 'Backend - Confirmar enviado');
+  const failed = workflow.nodes.find((node) => node.name === 'Backend - Registrar falha');
+  assert.ok(sync);
+  assert.ok(preserve);
+  assert.match(sync.parameters.body, /id_fatura/);
+  assert.match(sync.parameters.body, /email/);
+  const preservedNames = preserve.parameters.assignments.assignments.map((item) => item.name);
+  assert.ok(preservedNames.includes('id_fatura'));
+  assert.ok(preservedNames.includes('email'));
+  assert.ok(preservedNames.includes('valor_normalizado'));
+  assert.match(sent.parameters.url, /Set - Preservar contexto fatura/);
+  assert.match(failed.parameters.url, /Set - Preservar contexto fatura/);
 });

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.1
+
+- Sincroniza faturas no backend antes da reserva.
+- Preserva `id_fatura`, e-mail e dados originais após respostas HTTP.
+- Corrige referências das atualizações Google Sheets.
+- Garante rotas explícitas de reconciliação após falhas parciais.
+
 ## 2.3.0
 
 - Adiciona backend transacional SQLite com operações atômicas.

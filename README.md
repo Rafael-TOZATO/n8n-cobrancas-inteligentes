@@ -15,7 +15,7 @@ Automação profissional para identificação, preparação e envio controlado d
 
 ## Estado atual
 
-- Versão da implementação: `2.3.0`
+- Versão da implementação: `2.3.1`
 - Workflow: desativado por padrão
 - Testes locais: aprovados
 - Integrações reais: não validadas neste repositório
@@ -114,7 +114,7 @@ npm test
 npm run validate
 ```
 
-Versão mínima esperada do Node.js: `18+`.
+Versão mínima requerida pelo backend `node:sqlite`: `24+`.
 
 ## Importação no n8n
 

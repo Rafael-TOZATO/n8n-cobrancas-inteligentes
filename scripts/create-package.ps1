@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
 $dist = Join-Path $root 'dist'
-$version = '2.3.0'
+$version = '2.3.1'
 $zipName = "n8n-cobrancas-inteligentes-$version.zip"
 $zipPath = Join-Path $dist $zipName
 

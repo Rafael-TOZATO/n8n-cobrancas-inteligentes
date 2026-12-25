@@ -96,7 +96,6 @@ Não foram executadas chamadas reais ao Google Sheets ou Gmail. Nenhum e-mail ou
 
 - Testes a partir do repositório: 25 aprovados, 0 reprovados.
 - Testes a partir do ZIP extraído: 25 aprovados, 0 reprovados.
-- Pacote 2.3.1: SHA-256 `23c84eb3149807f3fe9bc9a48ab74af6a0c9f846406845b5693b1b27a4a0b627`.
 
 ## Auditoria da versão 2.3.0
 

@@ -48,7 +48,7 @@ last_error
 | `pendente` | Elegível a avaliação |
 | `processando` | Reserva criada antes do envio |
 | `enviado` | Workflow recebeu sucesso do Gmail |
-| `falha_envio` | Gmail falhou após retentativas; exige reconciliação operacional |
+| `falha_envio` | Envio falhou ou o resultado é incerto; exige reconciliação operacional |
 
 ## Backend transacional
 
@@ -69,7 +69,7 @@ Endpoints:
 3. Excluir cartão automático, vencimento futuro e registros já enviados/processando.
 4. Reservar `processando` pela chave `id_fatura`.
 5. Gerar HTML com escapamento.
-6. Enviar pelo Gmail.
+6. Enviar pelo Gmail sem retentativa automática.
 7. Confirmar `enviado` ou registrar `falha_envio`.
 8. Tratar cada falha como uma ocorrência auditável.
 9. Aplicar reconciliação antes de reciclar leases expirados.
@@ -85,6 +85,8 @@ Endpoints:
 - Nunca reutilizar um `id_fatura`.
 - Nunca reexecutar manualmente sem revisar estados `processando`.
 - Nunca reprocessar `falha_envio` sem reconciliar a origem da falha.
+- Timeout ou erro do Gmail pode ocorrer após aceitação da mensagem; verificar a pasta Enviados antes de liberar/reprocessar.
+- Não declarar entrega exatamente uma vez: Gmail não fornece chave de idempotência neste fluxo.
 
 ## Comandos do repositório
 

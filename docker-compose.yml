@@ -16,11 +16,12 @@ services:
     restart: unless-stopped
 
   n8n:
-    image: docker.n8n.io/n8n
+    image: docker.n8n.io/n8nio/n8n:3.7.6
     environment:
       N8N_HOST: 127.0.0.1
       N8N_PORT: 5678
       N8N_PROTOCOL: http
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
       GENERIC_TIMEZONE: America/Sao_Paulo
       TZ: America/Sao_Paulo
       COBRANCAS_BACKEND_URL: http://collection-backend:8080

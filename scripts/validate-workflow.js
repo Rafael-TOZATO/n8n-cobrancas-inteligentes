@@ -6,6 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const workflowPath = path.join(root, 'workflow-cobrancas-inteligentes.json');
 const workflow = JSON.parse(fs.readFileSync(workflowPath, 'utf8'));
+const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
 const errors = [];
 const nodeNames = new Set(workflow.nodes.map((node) => node.name));
@@ -34,8 +35,8 @@ if (workflow.active !== false) {
   errors.push('O workflow precisa permanecer desativado até homologação');
 }
 
-if (workflow.versionId !== '2.3.1') {
-  errors.push('Versão esperada do workflow: 2.3.1');
+if (workflow.versionId !== packageJson.version) {
+  errors.push(`Versão do workflow deve corresponder ao package.json (${packageJson.version})`);
 }
 
 const validationNode = workflow.nodes.find((node) => node.name === 'Code - Validar e Normalizar');

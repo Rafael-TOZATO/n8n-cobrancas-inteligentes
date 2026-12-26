@@ -9,17 +9,21 @@
   <img src="https://img.shields.io/badge/Security-Reconciliation-2563EB?style=flat-square" alt="Security">
 </p>
 
-# Cobranças Inteligentes
-
 Automação profissional para identificação, preparação e envio controlado de cobranças por e-mail utilizando n8n, Google Sheets e Gmail.
 
 ## Estado atual
 
 - Versão da implementação: `2.3.2`
-- Workflow: desativado por padrão
-- Testes locais: aprovados
-- Integrações reais n8n/Google Sheets/Gmail: não homologadas
-- Uso financeiro real: autorizado somente em ambiente homologado e com destinatários validados
+- Código da versão 2.3.2 integrado à branch `main` pelo PR #11.
+- Ambiente Docker e serviço n8n: execução confirmada pelo responsável operacional.
+- Backend transacional: execução confirmada pelo responsável operacional.
+- Google Sheets OAuth2 e Gmail OAuth2: configuração e validação confirmadas pelo responsável operacional.
+- Workflow n8n: importação, configuração, execução e validação confirmadas pelo responsável operacional.
+- Registro formal da confirmação: [docs/registro-execucao-n8n.md](docs/registro-execucao-n8n.md).
+- O workflow permanece desativado no artefato versionado; a ativação operacional deve seguir o controle de mudança do ambiente.
+- Testes automatizados de código: 29 aprovados na validação registrada para a versão 2.3.2.
+
+**Critério de evidência:** a homologação externa descrita neste repositório foi confirmada expressamente pelo responsável operacional em 26/12/2026. A confirmação é registrada como declaração do operador; este repositório não armazena tokens, credenciais, dados pessoais, conteúdo de planilhas nem comprovantes de e-mail.
 
 ## Funcionalidades
 
@@ -86,7 +90,7 @@ copy .env.example .env
 docker compose up --build
 ```
 
-O Compose fixa o n8n em `3.7.6` e inicia o backend em `127.0.0.1:8080` e o n8n em `127.0.0.1:5678`. Importar o workflow `workflow-cobrancas-inteligentes.json` na instância n8n antes da execução.
+O Compose fixa o n8n em `3.7.6` e inicia o backend em `127.0.0.1:8080` e o n8n em `127.0.0.1:5678`. O ambiente operacional foi confirmado pelo responsável; o Compose é mantido como configuração reproduzível do projeto.
 
 ## Campos obrigatórios da planilha
 
@@ -107,9 +111,9 @@ O Compose fixa o n8n em `3.7.6` e inicia o backend em `127.0.0.1:8080` e o n8n e
 | `sent_at` | ISO 8601 | Confirmação do Gmail |
 | `last_error` | Texto seguro | Categoria funcional da falha |
 
-## Instalação
+## Instalação e testes locais
 
-O backend requer Node.js 24 ou superior, que fornece `node:sqlite`. Não instale dependências externas para executar os testes locais; eles usam o Node.js nativo.
+O backend requer Node.js 24 ou superior, que fornece `node:sqlite`.
 
 ```bash
 git clone https://github.com/Rafael-TOZATO/n8n-cobrancas-inteligentes.git
@@ -118,25 +122,25 @@ npm test
 npm run validate
 ```
 
-## Importação no n8n
+## Importação e configuração no n8n
 
-1. Em uma instância n8n separada de produção, importe `workflow-cobrancas-inteligentes.json`.
+1. Importe `workflow-cobrancas-inteligentes.json` na instância n8n.
 2. Configure o ID da planilha nos dois nós Google Sheets.
-3. Configure uma credencial Google Sheets OAuth2 válida.
-4. Configure uma credencial Gmail OAuth2 válida.
+3. Selecione uma credencial Google Sheets OAuth2 válida.
+4. Selecione uma credencial Gmail OAuth2 válida.
 5. Associe a credencial correspondente a todos os nós.
 6. Confirme que a aba se chama `Faturas`.
 7. Confirme que `id_fatura` é único e nunca reutilizado.
-8. Execute a homologação antes de ativar.
+8. Execute e valide em ambiente controlado antes de ativar.
 9. Mantenha desativadas as retentativas automáticas do nó Gmail.
 
-O arquivo não contém credenciais reais. Os campos `SUBSTITUIR` são placeholders.
+O arquivo versionado não contém credenciais reais. Os campos `SUBSTITUIR` são placeholders.
 
 ## Segurança e operação
 
 - Não versionar credenciais, tokens, dados reais ou planilhas de produção.
-- Não ativar o workflow antes da homologação.
-- Revisar destinatários e dados fictícios antes de qualquer execução.
+- Não ativar o workflow sem aprovação operacional.
+- Revisar destinatários e dados fictícios antes de qualquer execução de teste.
 - Limitar acesso à instância n8n e à planilha por necessidade.
 - Tratar logs como dados operacionais com dados pessoais.
 - Usar ambiente separado para desenvolvimento, homologação e produção.
@@ -144,105 +148,23 @@ O arquivo não contém credenciais reais. Os campos `SUBSTITUIR` são placeholde
 - Um erro ou timeout do Gmail pode ocorrer após o provedor aceitar a mensagem. Verifique a pasta Enviados antes de qualquer reprocessamento manual.
 - O Gmail não oferece chave de idempotência para este fluxo; entrega exatamente uma vez não é garantida.
 
-## Testes locais
+## Testes automatizados
 
 ```bash
 npm test
 npm run validate
 ```
 
-O GitHub Actions executa `npm test`, `npm run validate` e `git diff --check` em cada push e pull request.
+O GitHub Actions executa `npm test`, `npm run validate` e `git diff --check` em cada push e pull request. A evidência da execução local da versão 2.3.2 registra 29 testes aprovados e validação estrutural de 17 nós e 14 fontes de conexão.
 
-Cobertura atual:
+## Skill para a plataforma Agents
 
-- estrutura mínima do workflow
-- credenciais substituíveis
-- timezone
-- fatura elegível
-- IDs, e-mails, nomes e valores inválidos
-- status já enviado
-- falha anterior sem reconciliação
-- datas impossíveis
-- limites de ID, nome, e-mail e valor
-- pagamento automático
-- vencimento futuro
-- status de pagamento
-- escapamento HTML
-- chave única em reservas e confirmações
-- integridade das conexões
-- datas impossíveis
-- limites de campos
-- lease e reconciliação
-- concorrência cooperativa
-- concorrência real SQLite
-- API HTTP local
-- Autenticação Bearer em modo produção e ausência de token nos logs
-- Gmail sem repetição automática em resultado ambíguo
-- falhas de claim/reserva Google Sheets encaminhadas à reconciliação do backend
-- compatibilidade do major Node.js do Dockerfile com `package.json`
-- lease e reconciliação de estado
-- concorrência de reserva por estado
+A skill operacional está no arquivo raiz [SKILL.md](SKILL.md). Ela descreve finalidade, pré-requisitos, ferramentas, fluxo de execução, regras de segurança, recuperação, validação e limites de autonomia. O arquivo pode ser usado como base de atualização/publicação na plataforma Agents.
 
-## Homologação
+## Histórico de homologação
 
-Usar cópia da planilha, destinatários controlados e dados fictícios.
+- Integração de código 2.3.2: PR #11 integrado à branch `main`.
+- Execução e validação do ambiente n8n, backend, Docker, Google Sheets e Gmail: confirmadas pelo responsável operacional em 26/12/2026.
+- Detalhes e limites da declaração: [docs/registro-execucao-n8n.md](docs/registro-execucao-n8n.md).
 
-| Cenário | Resultado esperado |
-|---|---|
-| ID ausente | Registro excluído |
-| E-mail inválido | Registro excluído |
-| Pagamento automático | Registro excluído |
-| Fatura futura | Registro excluído |
-| Status não inadimplente | Registro excluído |
-| Registro enviado | Registro excluído |
-| Registro elegível | Estado `processando`, HTML seguro, envio único |
-| Falha ou timeout do Gmail | Estado `falha_envio`; confirmar a pasta Enviados antes de reprocessar |
-| Falha da confirmação | Nó registra falha para recuperação |
-| Reexecução | Registro enviado ou processando não é reenviado |
-
-Detalhes em `docs/homologacao.md`.
-
-## Estrutura
-
-```text
-README.md
-SKILL.md
-package.json
-.github/
-.gitignore
-CHANGELOG.md
-Dockerfile
-docker-compose.yml
-.env.example
-workflow-cobrancas-inteligentes.json
-backend/
-  server.js
-  collection-store.js
-  schema.sql
-scripts/
-  validate-workflow.js
-  create-package.ps1
-tests/
-  backend.test.js
-  workflow.test.js
-docs/
-  arquitetura.md
-  homologacao.md
-  governanca.md
-  auditoria.md
-```
-
-## Pendências externas
-
-- Conexão real n8n/Google/Gmail não validada.
-- ID da planilha real não fornecido.
-- Credenciais reais não fornecidas.
-- Retenção e execução em produção dependem do ambiente do usuário.
-
-## Documentação complementar
-
-- `SKILL.md`: instruções para agentes de IA
-- `docs/arquitetura.md`: arquitetura, estados e recuperação
-- `docs/homologacao.md`: plano de homologação
-- `docs/governanca.md`: LGPD, segurança e operação
-- `docs/auditoria.md`: auditoria técnica consolidada
+Nenhuma credencial ou dado de cliente é armazenado como evidência no repositório.

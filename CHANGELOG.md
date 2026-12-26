@@ -36,3 +36,12 @@
 
 - Adiciona validação estrita de datas e limites de campos.
 - Torna os nós Code explícitos por item.
+
+## Documentação e distribuição — 2026-12-26
+
+- README reorganizado com apresentação técnica e comercial objetiva, badges alinhadas, requisitos, instalação, configuração, schema, API, testes e índice documental.
+- Adicionado inventário completo dos documentos em `docs/README.md`.
+- Histórico de auditoria e arquitetura contextualizados para distinguir observações antigas da homologação operacional confirmada pelo responsável.
+- Registro de execução n8n e homologação incluído no pacote.
+- Script de distribuição atualizado para incluir changelog e manifesto com o estado operacional registrado.
+- CI atualizado para gerar ZIP completo e publicar o pacote e seu SHA-256 como artefato.

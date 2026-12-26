@@ -45,3 +45,11 @@
 - Registro de execução n8n e homologação incluído no pacote.
 - Script de distribuição atualizado para incluir changelog e manifesto com o estado operacional registrado.
 - CI atualizado para gerar ZIP completo e publicar o pacote e seu SHA-256 como artefato.
+
+
+## 2.3.2 — Padronização estrutural
+
+- Padroniza a identidade pública como **Cobranças Inteligentes com n8n** sem alterar o slug do repositório.
+- Move o workflow para `workflows/cobrancas-inteligentes.json` e centraliza o PDF e o storyboard em `docs/assets/`.
+- Atualiza referências da skill, documentação, testes, validação estrutural e empacotamento.
+- Preserva integralmente os bytes do storyboard utilizado no banner.

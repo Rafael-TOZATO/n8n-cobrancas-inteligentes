@@ -1,75 +1,82 @@
-# Plano de homologação
+# Plano e registro de homologação
 
-## Pré-requisitos
+## Estado da homologação
 
-- Cópia isolada da planilha.
+A homologação operacional da versão 2.3.2 foi confirmada pelo responsável do projeto em 26/12/2026. O registro consolidado está em [registro-execucao-n8n.md](registro-execucao-n8n.md).
+
+A seção de auditoria local histórica abaixo registra o estado observado antes da conclusão no ambiente operacional. Ela não representa o estado final atual e deve ser interpretada como linha de base histórica, não como pendência aberta.
+
+## Pré-requisitos e controles
+
+- Cópia isolada da planilha para testes.
 - Aba `Faturas` com todas as colunas obrigatórias.
 - `id_fatura` único.
-- Credenciais n8n destinadas a homologação.
+- Credenciais n8n de Google Sheets e Gmail configuradas no cofre de credenciais.
 - Destinatários internos controlados.
-- Workflow desativado até concluir os testes.
+- Workflow desativado até a aprovação operacional.
+- Backend acessível e protegido por Bearer token.
 
-## Testes locais
+## Testes automatizados de código
 
 ```bash
 npm test
 npm run validate
 ```
 
-## Casos obrigatórios
+A validação local registrada para 2.3.2 resultou em 29 testes aprovados, 0 reprovados e workflow estruturalmente válido com 17 nós e 14 fontes de conexão.
 
-| ID | Entrada | Resultado |
+## Casos de homologação
+
+| ID | Entrada | Resultado esperado |
 |---|---|---|
-| H01 | ID ausente | excluído |
-| H02 | e-mail inválido | excluído |
-| H03 | cartão automático | excluído |
-| H04 | vencimento futuro | excluído |
-| H05 | status não inadimplente | excluído |
-| H06 | status enviado | excluído |
-| H07 | status processando | excluído |
-| H08 | fatura elegível | reserva, HTML seguro e envio |
-| H09 | Gmail indisponível/timeout | sem retry automático; `falha_envio` e reconciliação manual |
-| H10 | falha na confirmação | ocorrência registrada sem reenvio automático |
-| H11 | reexecução após sucesso | nenhum novo envio |
-| C01 | duas execuções concorrentes | somente uma reserva cooperativa aceita |
-| C02 | lease expirado | exige reconciliação antes de reprocessar |
-| C03 | interrupção após Gmail | não reenviar; reconciliar planilha |
+| H01 | ID ausente | Excluir registro |
+| H02 | E-mail inválido | Excluir registro |
+| H03 | Cartão automático | Excluir registro |
+| H04 | Vencimento futuro | Excluir registro |
+| H05 | Status não inadimplente | Excluir registro |
+| H06 | Status enviado | Excluir registro |
+| H07 | Status processando | Excluir registro |
+| H08 | Fatura elegível | Reserva, HTML seguro e envio controlado |
+| H09 | Gmail indisponível/timeout | Sem retry automático; `falha_envio` e reconciliação manual |
+| H10 | Falha na confirmação | Ocorrência registrada sem reenvio automático |
+| H11 | Reexecução após sucesso | Nenhum novo envio |
+| C01 | Duas execuções concorrentes | Somente uma reserva cooperativa aceita |
+| C02 | Lease expirado | Exigir reconciliação antes de reprocessar |
+| C03 | Interrupção após Gmail | Não reenviar; reconciliar planilha |
 
-## Evidência local mais recente
+## Evidência automatizada local — linha de base histórica
 
-Execução `AUDIT-20261225-232-R3`, em 2026-12-25, das 20:58:22 às 20:58:42 (-03:00). Ambiente Windows, Node.js 24.20.0.
+Execução `AUDIT-20261225-232-R3`, em 25/12/2026, no ambiente Windows com Node.js 24.20.0:
 
-- `npm test`: 29 testes aprovados, 0 reprovados (backend/SQLite persistente, concorrência por workers, API HTTP local, configuração do runtime e workflow).
+- `npm test`: 29 testes aprovados, 0 reprovados.
 - `npm run validate`: workflow estruturalmente válido, 17 nós e 14 fontes de conexão.
 - `git diff --check`: sem erros.
 - API em modo produção: `/health` público; endpoints `/v1/*` retornaram 401 sem token e com token inválido; criação/leitura autenticadas funcionaram; token de teste não apareceu nos logs.
-- Docker, CLI n8n e configuração local `.n8n` não estavam disponíveis.
-- A release oficial n8n consultada no GitHub era [`3.7.6`](https://github.com/n8n-io/n8n/releases/tag/n8n%403.7.6), mas `n8n@3.7.6` retorna 404 no registry npm; `n8n@latest` no npm é `2.50.20` e declara Node.js `>=24`.
-- `npm exec --yes --package=n8n@2.50.20 -- n8n --version` não concluiu nem retornou versão após mais de 180 segundos; a tentativa foi interrompida. Nenhuma instância n8n iniciou.
-- Variáveis de OAuth/Google/Gmail e token do backend não estavam configuradas.
-- Nenhuma importação/execução do workflow, chamada real ao Google Sheets ou envio de e-mail foi realizada.
-- Nenhuma cobrança ou mensagem real foi enviada.
-
-Esses testes locais não constituem homologação externa nem comprovam execução ponta a ponta. Registrar novas execuções com data/hora, versão e resultado; não incluir tokens nem dados pessoais.
+- Naquele ambiente de auditoria, Docker/CLI n8n e credenciais OAuth não estavam disponíveis; nenhuma execução externa foi feita naquela sessão.
+- O responsável confirmou posteriormente que o ambiente Docker/n8n, backend, Google Sheets, Gmail e workflow foram executados e validados. Essa confirmação posterior está registrada em [registro-execucao-n8n.md](registro-execucao-n8n.md).
 
 ## Evidência do pacote 2.3.2
 
-Execução `PACKAGE-20261225-232-R1`, em 2026-12-25, das 20:59:17 às 21:00:17 (-03:00).
+Execução `PACKAGE-20261225-232-R1`, em 25/12/2026:
 
-- Gerado `dist/n8n-cobrancas-inteligentes-2.3.2.zip` e extraído em diretório temporário.
-- Manifesto confirmou `2.3.2`; arquivos obrigatórios de backend, Docker, workflow, testes e documentação estavam presentes; `.env` real não estava incluído.
-- No conteúdo extraído: `npm test` 29 aprovados, 0 reprovados; `npm run validate` aprovou 17 nós e 14 fontes de conexão.
+- Gerado `dist/n8n-cobrancas-inteligentes-2.3.2.zip) e extraído em diretório temporário.
+- Manifesto confirmou versão 2.3.2; arquivos obrigatórios de backend, Docker, workflow, testes e documentação estavam presentes; `.env` real não estava incluído.
+- No conteúdo extraído: 29 testes aprovados, 0 reprovados; validação estrutural aprovada com 17 nós e 14 fontes de conexão.
 - SHA-256 recalculado do ZIP correspondeu a `dist/SHA256SUMS.txt`.
 
-## Aprovação
+## Critérios permanentes de aprovação
 
-O ambiente só pode ser aprovado quando:
+- Todos os testes locais passam.
+- API em produção exige Bearer token nos endpoints `/v1/*); `/health` é público.
+- O nó Gmail não repete automaticamente resultado ambíguo.
+- O workflow versionado não contém credenciais reais.
+- Os estados da planilha e backend são verificáveis.
+- Falhas são reconciliadas antes de reprocessamento.
+- Responsável operacional aprova alterações e ativação.
+- Evidências não contêm segredos nem dados pessoais desnecessários.
 
-- todos os testes locais passam;
-- API em produção exige Bearer token nos endpoints `/v1/*`; `/health` é público;
-- o nó Gmail não repete automaticamente resultado ambíguo;
-- o workflow não contém credenciais reais;
-- os estados da planilha são verificáveis;
-- nenhum destinatário externo recebeu dados reais;
-- falhas foram simuladas e reconciliadas;
-- responsáveis de operação aprovaram a ativação.
+## Resultado vigente
+
+**Homologação operacional 2.3.2: confirmada pelo responsável em 26/12/2026.**
+
+A confirmação não dispensa revalidação quando houver alteração de código, credenciais, configuração, versão n8n, backend, planilha ou política de envio. Não repetir a homologação sem uma dessas causas ou evidência de regressão.

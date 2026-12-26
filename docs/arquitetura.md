@@ -2,64 +2,62 @@
 
 ## Componentes
 
-- n8n: orquestração e retentativas
-- Google Sheets: fonte de dados e máquina de estados
-- Gmail: envio da comunicação
-- Node.js: validação estática e testes locais
+- n8n: agenda e orquestra o workflow.
+- Google Sheets: fonte de dados e espelho operacional dos estados.
+- Backend Node.js 24+: API HTTP autenticada em produção.
+- SQLite: persistência local, transações e eventos de auditoria.
+- Gmail: provedor externo para envio de mensagens.
+- Docker Compose: configuração isolada do backend e n8n 3.7.6; ainda requer credenciais Google cadastradas no n8n.
 
-## Fluxo principal
+## Fluxo implementado
 
 ```text
 Schedule
-  -> Read
-  -> Validate
-  -> Filter
-  -> Reserve
-  -> Render
-  -> Gmail
-  -> Confirm or mark failure
+  -> Google Sheets: leitura
+  -> validação/normalização e filtro de elegibilidade
+  -> Backend: sincronizar fatura
+  -> preservar contexto original da fatura
+  -> Backend: reserva atômica por id_fatura
+  -> Google Sheets: estado processando
+  -> template HTML seguro
+  -> Gmail: tentativa única, sem retry automático
+      -> Backend: confirmar enviado ou registrar falha
+      -> Google Sheets: atualizar estado
 ```
 
-## Máquina de estados
+O workflow tem 17 nós e 14 fontes de conexão. A validação estrutural não equivale a importação ou execução real no n8n.
 
-| Estado | Próximo estado permitido |
+O contexto preservado inclui `id_fatura`, `execution_id`, nome, e-mail, forma de pagamento, vencimento, status e valores originais/normalizados. Se o claim HTTP terminar em erro ambíguo ou a atualização inicial da planilha falhar, o fluxo chama o endpoint de falha do backend com o mesmo `execution_id`. Se o claim não tiver sido criado, a API rejeita essa liberação; se o claim tiver sido criado, ele é marcado para reconciliação. Falhas no próprio registro permanecem auditáveis e o lease só poderá ser limpo por reconciliação após expiração.
+
+## Estados e recuperação
+
+| Estado | Significado |
 |---|---|
-| `pendente` | `processando` |
-| `processando` | `enviado` ou `falha_envio` |
-| `falha_envio` | reprocessamento somente após decisão operacional |
-| `enviado` | terminal |
+| `pendente` | Elegível para avaliação |
+| `processando` | Reserva ativa, com proprietário e expiração |
+| `enviado` | Backend confirmou o sucesso retornado pelo Gmail |
+| `falha_envio` | Falha ou resultado do envio incerto; exige reconciliação |
 
-## Idempotência
+A chave de idempotência local é `id_fatura`. Reservas, confirmações e falhas usam `BEGIN IMMEDIATE` no SQLite. O backend bloqueia uma segunda reserva após sucesso ou falha até reconciliação operacional. O lease expira após o período configurado; lease expirado deve ser reconciliado antes de novo processamento.
 
-A chave técnica é `id_fatura`. Antes do Gmail, o workflow tenta atualizar o registro para `processando`. Execuções futuras excluem `processando` e `enviado`, reduzindo duplicidade.
+Google Sheets não oferece compare-and-set transacional e não é o lock autoritativo. Sua atualização pode falhar depois da reserva; nesse caso, o backend mantém o bloqueio e a planilha deve ser reconciliada. A atualização da planilha após o envio também pode falhar, sem que isso autorize novo envio.
 
-Uma falha do Gmail é registrada como `falha_envio`. Falha parcial entre Gmail e confirmação exige reconciliação manual; o workflow não reenvia automaticamente nesse estado.
+## Limite de entrega do Gmail
 
-## Concorrência e leases
+O Gmail não fornece uma chave de idempotência para este workflow. Um timeout pode ocorrer depois de o Gmail aceitar a mensagem e antes de o n8n receber a resposta. Por isso, a partir da versão 2.3.2, o nó Gmail não repete automaticamente. O ramo de erro registra `falha_envio`; antes de qualquer reprocessamento, um operador deve verificar a pasta Enviados e reconciliar o backend e a planilha. Isso reduz duplicidade, mas não permite garantir entrega exatamente uma vez.
 
-Cada reserva usa `lease_owner`, `lease_expires_at` e `tentativas_envio`. O lease possui validade inicial de uma hora e impede que execuções futuras tratem o registro como elegível.
+Retentativas permanecem habilitadas em operações de leitura/atualização e chamadas idempotentes ao backend. A semântica exata dos nós precisa ser confirmada na versão n8n usada no ambiente de homologação.
 
-Google Sheets não oferece compare-and-set transacional. Portanto, a proteção é cooperativa e exige reconciliação: registros em `processando` com lease expirado devem ser reconciliados antes da nova reserva. Não há garantia de atomicidade entre duas atualizações simultâneas sem um banco ou API com transação.
+## API e segurança
 
-## Backend transacional implementado
+- `/health` é público para sondagem.
+- Em `NODE_ENV=production`, todos os endpoints `/v1/*` exigem `Authorization: Bearer <COLLECTION_API_TOKEN>`.
+- O token não deve ser colocado no JSON do workflow ou em logs; o Compose o injeta a partir de `.env`.
+- Docker Compose limita as portas publicadas a `127.0.0.1`.
+- Credenciais Google permanecem no armazenamento de credenciais do n8n; o workflow versionado usa placeholders.
+- Nome é escapado ao compor HTML; o assunto é estático.
+- O repositório não contém as credenciais OAuth necessárias para homologação externa.
 
-O backend SQLite usa `BEGIN IMMEDIATE`, chave primária `id_fatura`, índices de estado/lease e tabela de eventos. Claims, confirmações e falhas são serializados no banco. O n8n chama o backend por HTTP antes e depois do Gmail.
+## Runtime
 
-## Retentativas
-
-| Integração | Retentativas | Intervalo |
-|---|---:|---:|
-| Google Sheets leitura | 3 | 3 segundos |
-| Google Sheets reserva | 3 | 3 segundos |
-| Gmail | 4 | 5 segundos |
-| Google Sheets confirmação | 4 | 3 segundos |
-
-Retentativas são configurações do nó; confirmação real depende da versão/instância n8n.
-
-## Segurança
-
-- Credenciais permanecem no cofre n8n.
-- JSON versionado contém apenas placeholders.
-- Nome e conteúdo são escapados em HTML.
-- Assunto não incorpora dados pessoais.
-- Logs não incluem valor, nome ou e-mail no código da implementação.
+O backend depende do módulo incorporado `node:sqlite`, portanto requer Node.js 24 ou superior. O `Dockerfile` usa `node:24-alpine`; a imagem n8n está fixada em `3.7.6`. Compose/Docker não foram executados neste ambiente.

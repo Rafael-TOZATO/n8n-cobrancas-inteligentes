@@ -9,6 +9,7 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const workflowPath = path.join(root, 'workflow-cobrancas-inteligentes.json');
 const workflow = JSON.parse(fs.readFileSync(workflowPath, 'utf8'));
+const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
 function runCodeNode(name, json) {
   const node = workflow.nodes.find((item) => item.name === name);
@@ -41,7 +42,7 @@ const baseRow = () => ({
 test('workflow JSON possui estrutura mínima segura', () => {
   assert.equal(workflow.active, false);
   assert.equal(workflow.nodes.length, 17);
-  assert.equal(workflow.versionId, '2.3.1');
+  assert.equal(workflow.versionId, packageJson.version);
   assert.ok(workflow.nodes.every((node) => node.name && node.type));
   assert.equal(workflow.settings.timezone, 'America/Sao_Paulo');
   assert.equal(
@@ -188,7 +189,10 @@ test('reserva inclui lease, contador e timestamp', () => {
     reserve.parameters.fieldsUi.fieldValues.map((field) => [field.fieldId, field.fieldValue])
   );
   assert.equal(fields.status_cobranca, 'processando');
-  assert.equal(fields.lease_owner, '={{ $execution.id }}');
+  assert.equal(
+    fields.lease_owner,
+    "={{ $('Set - Preservar contexto fatura').item.json.execution_id }}"
+  );
   assert.match(fields.lease_expires_at, /\$now/);
   assert.match(fields.tentativas_envio, /Number/);
   assert.match(fields.last_attempt_at, /\$now/);
@@ -262,8 +266,39 @@ test('workflow sincroniza antes da reserva e preserva o contexto', () => {
   assert.match(sync.parameters.body, /email/);
   const preservedNames = preserve.parameters.assignments.assignments.map((item) => item.name);
   assert.ok(preservedNames.includes('id_fatura'));
+  assert.ok(preservedNames.includes('execution_id'));
+  assert.ok(preservedNames.includes('nome'));
   assert.ok(preservedNames.includes('email'));
+  assert.ok(preservedNames.includes('forma_pagamento'));
+  assert.ok(preservedNames.includes('data_vencimento'));
+  assert.ok(preservedNames.includes('status_pagamento'));
+  assert.ok(preservedNames.includes('valor_fatura'));
   assert.ok(preservedNames.includes('valor_normalizado'));
+  assert.match(preserve.parameters.assignments.assignments.find((item) => item.name === 'execution_id').value, /\$execution\.id/);
   assert.match(sent.parameters.url, /Set - Preservar contexto fatura/);
   assert.match(failed.parameters.url, /Set - Preservar contexto fatura/);
+});
+
+test('falha no claim ou na reserva Sheets registra falha no backend', () => {
+  const connections = workflow.connections;
+  const target = (source, output, node) => (
+    connections[source].main[output].some((entry) => entry.node === node)
+  );
+
+  assert.equal(target('Backend - Sincronizar fatura', 0, 'Set - Preservar contexto fatura'), true);
+  assert.equal(target('Set - Preservar contexto fatura', 0, 'Backend - Reservar atomicamente'), true);
+  assert.equal(target('Backend - Reservar atomicamente', 0, 'Google Sheets - Reservar envio'), true);
+  assert.equal(target('Backend - Reservar atomicamente', 1, 'Backend - Registrar falha'), true);
+  assert.equal(target('Google Sheets - Reservar envio', 1, 'Backend - Registrar falha'), true);
+  assert.equal(target('Backend - Registrar falha', 0, 'Google Sheets - Marcar falha'), true);
+  assert.match(
+    workflow.nodes.find((node) => node.name === 'Backend - Registrar falha').parameters.url,
+    /Set - Preservar contexto fatura/
+  );
+});
+
+test('Gmail não repete automaticamente envios com resultado ambíguo', () => {
+  const gmail = workflow.nodes.find((node) => node.name === 'Gmail - Enviar cobranca');
+  assert.equal(gmail.retryOnFail, false);
+  assert.equal(gmail.onError, 'continueErrorOutput');
 });

@@ -136,3 +136,43 @@ Não foram executadas chamadas reais ao Google Sheets ou Gmail. Nenhum e-mail ou
 - Prontidão para homologação: preparada
 - Prontidão operacional: não aprovada sem homologação externa
 - Prontidão comercial: não aprovada sem homologação real
+
+## Auditoria de retomada 2.3.2 — 2026-12-25
+
+### Escopo e ambiente observados
+
+- Worktree limpo na revisão `db4dac7d1f06e9ddbd8c1e4b1a18a4594a6a8710` antes das mudanças desta auditoria; Node.js `v24.20.0`.
+- `gh auth status` confirmou uma sessão GitHub ativa; o token não foi reproduzido neste documento.
+- Docker, CLI `n8n`, `gcloud` e diretório local `.n8n` não estavam disponíveis.
+- Variáveis de ambiente para token/backend, Google OAuth, Gmail ou n8n não estavam configuradas.
+- A release `v2.3.1` existe; PR #10 foi integrada e os checks `validate` reportados foram bem-sucedidos.
+
+### Falhas e correções
+
+| Achado | Criticidade | Correção/estado |
+|---|---|---|
+| Dockerfile usava Node 22, incompatível com o mínimo Node 24 do backend `node:sqlite` | Alta | Alterado para `node:24-alpine`; imagem não pôde ser construída sem Docker |
+| Gmail repetia automaticamente até quatro vezes, podendo duplicar mensagem após timeout ambíguo | Alta | Retry automático desativado; erro segue para registro de falha e reconciliação manual |
+| Script do ZIP fixava versão 2.3.1 e gravava manifesto 2.2.0 | Média | Versão passou a ser lida de `package.json`; pacote validado após extração |
+| Documentação da arquitetura e estados não refletia o backend e os limites do Gmail | Média | README, SKILL, arquitetura, governança e homologação alinhados às limitações verificáveis |
+| Falhas após claim/reserva da planilha podiam deixar lease ativo sem tentativa imediata de encerramento | Alta | Contexto agora é preservado antes do claim; falhas do claim e da atualização Sheets chamam registro transacional de falha |
+
+### Validação
+
+- Execução `AUDIT-20261225-232-R3`, 2026-12-25 20:58:22–20:58:42 (-03:00): `npm test` 29 aprovados, 0 reprovados; inclui teste de compatibilidade entre Node mínimo e imagem Docker.
+- `npm run validate`: workflow válido, 17 nós e 14 fontes de conexão; `git diff --check` sem erros.
+- O teste de API em produção usou SQLite em arquivo temporário: `/health` público, endpoints protegidos, escrita/leitura com Bearer token e token ausente dos logs.
+- Testes de reserva concorrente usam workers independentes conectados ao mesmo SQLite persistente; uma única reserva vence.
+- `npm view n8n@latest` retornou `2.50.20` (Node.js `>=24`), enquanto a [última release oficial do GitHub consultada](https://github.com/n8n-io/n8n/releases/tag/n8n%403.7.6) era `3.7.6`; a versão npm `3.7.6` retorna 404. A tentativa de executar a CLI npm não concluiu e foi interrompida sem instância local.
+- Execução `PACKAGE-20261225-232-R1`, 2026-12-25 20:59:17–21:00:17 (-03:00): ZIP 2.3.2 extraído, conteúdo obrigatório verificado, `.env` real ausente, 29 testes aprovados, workflow 17/14 válido e SHA-256 conferido com `dist/SHA256SUMS.txt`.
+- A suíte inicialmente acusou uma asserção antiga de `lease_owner` após preservação de contexto; a expectativa foi alinhada e a execução final passou.
+
+Os resultados históricos nas seções anteriores permanecem como registros das versões/execuções correspondentes e não devem ser interpretados como homologação externa.
+
+### Pendências externas
+
+- n8n não importado/executado em instância real.
+- Google Sheets e Gmail sem credenciais OAuth2 verificáveis neste ambiente.
+- Fluxo ponta a ponta não executado; sem evidência de envio real a destinatário interno autorizado.
+- Dockerfile/Compose não construídos/iniciados neste ambiente.
+- Homologação e prontidão comercial permanecem pendentes. Nenhum e-mail ou cobrança foi enviado.

@@ -35,3 +35,7 @@ Em disparo incorreto, falha de atualização ou exposição de dados:
 5. reconciliar estados sem reenviar automaticamente;
 6. aplicar processo de notificação conforme política aplicável;
 7. registrar causa raiz e correção.
+
+## Resultado de envio ambíguo
+
+Um erro ou timeout do Gmail não prova que a mensagem não foi aceita. O workflow não faz retry automático nessa etapa; marca o envio para reconciliação e bloqueia nova reserva. A operação deve verificar a pasta Enviados e reconciliar backend e planilha antes de qualquer reprocessamento. Como o Gmail não oferece idempotência para este fluxo, entrega exatamente uma vez não pode ser garantida.

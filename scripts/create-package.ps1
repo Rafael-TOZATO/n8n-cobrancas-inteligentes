@@ -2,7 +2,8 @@ $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
 $dist = Join-Path $root 'dist'
-$version = '2.3.1'
+$package = Get-Content -Raw -LiteralPath (Join-Path $root 'package.json') | ConvertFrom-Json
+$version = $package.version
 $zipName = "n8n-cobrancas-inteligentes-$version.zip"
 $zipPath = Join-Path $dist $zipName
 
@@ -49,7 +50,7 @@ foreach ($item in $items) {
 }
 
 $manifest = @(
-  'Versao=2.2.0',
+  "Versao=$version",
   'Conteudo=n8n workflow, testes, scripts, Skill e documentacao',
   'Credenciais=Nenhuma credencial real inclusa',
   'Homologacao=Integracoes reais pendentes',
@@ -57,15 +58,19 @@ $manifest = @(
 )
 Set-Content -Encoding UTF8 -LiteralPath (Join-Path $stageRoot 'MANIFEST.txt') -Value $manifest
 
-Compress-Archive -Path (Join-Path $stageRoot '*') -DestinationPath $zipPath
-$hash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLowerInvariant()
-[IO.File]::WriteAllText(
-  (Join-Path $dist 'SHA256SUMS.txt'),
-  "$hash  $zipName`n",
-  [Text.UTF8Encoding]::new($false)
-)
-
-Remove-Item -Recurse -Force $stage
+try {
+  Compress-Archive -Path (Join-Path $stageRoot '*') -DestinationPath $zipPath
+  $hash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLowerInvariant()
+  [IO.File]::WriteAllText(
+    (Join-Path $dist 'SHA256SUMS.txt'),
+    "$hash  $zipName`n",
+    [Text.UTF8Encoding]::new($false)
+  )
+} finally {
+  if (Test-Path $stage) {
+    Remove-Item -Recurse -Force $stage
+  }
+}
 
 Write-Output "ZIP=$zipPath"
 Write-Output "SHA256=$hash"

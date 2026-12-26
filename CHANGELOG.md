@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.2
+
+- Alinha a imagem do backend ao requisito de Node.js 24 (`node:sqlite`).
+- Desativa retentativas automáticas do Gmail para evitar duplicidade quando o resultado do envio é ambíguo.
+- Preserva o contexto antes do claim e registra no backend falhas no claim/reserva da planilha.
+- Exige reconciliação operacional antes de reprocessar um envio com falha ou timeout.
+- Gera versão do ZIP e validação do workflow com base em `package.json`.
+- Fixa a imagem oficial n8n em `3.7.6` e habilita permissões seguras do arquivo de configuração.
+
 ## 2.3.1
 
 - Sincroniza faturas no backend antes da reserva.

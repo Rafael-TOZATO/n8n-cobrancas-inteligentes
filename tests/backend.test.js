@@ -13,6 +13,13 @@ function tempDb() {
   return path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'collections-')), 'collection.db');
 }
 
+test('imagem do backend usa major Node.js exigido por node:sqlite', () => {
+  const requiredMajor = Number(require('../package.json').engines.node.match(/\d+/)[0]);
+  const dockerfile = fs.readFileSync(path.resolve(__dirname, '..', 'Dockerfile'), 'utf8');
+  const imageMajor = Number(dockerfile.match(/^FROM node:(\d+)/m)?.[1]);
+  assert.ok(Number.isInteger(imageMajor) && imageMajor >= requiredMajor);
+});
+
 test('claim atomico impede duplicidade real em SQLite', async () => {
   const dbPath = tempDb();
   const store = new CollectionStore(dbPath);
@@ -182,4 +189,68 @@ test('API HTTP local executa health, claim e confirmacao', async (t) => {
 
   const invoice = await (await fetch(`http://127.0.0.1:${port}/v1/invoices/FAT-API`)).json();
   assert.equal(invoice.status_cobranca, 'enviado');
+});
+
+test('API em producao exige token e nao o registra nos logs', async (t) => {
+  const dbPath = tempDb();
+  const port = 19080 + Math.floor(Math.random() * 1000);
+  const token = 'local-test-token-never-log';
+  const child = spawn(process.execPath, ['backend/server.js'], {
+    cwd: path.resolve(__dirname, '..'),
+    env: {
+      ...process.env,
+      PORT: String(port),
+      HOST: '127.0.0.1',
+      COLLECTION_DB: dbPath,
+      COLLECTION_API_TOKEN: token,
+      NODE_ENV: 'production'
+    },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  let logs = '';
+  child.stdout.on('data', (chunk) => { logs += chunk.toString(); });
+  child.stderr.on('data', (chunk) => { logs += chunk.toString(); });
+  t.after(() => child.kill());
+
+  let health;
+  for (let attempt = 0; attempt < 30; attempt++) {
+    try {
+      health = await fetch(`http://127.0.0.1:${port}/health`);
+      break;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  }
+
+  assert.ok(health, 'API de produção não iniciou');
+  assert.equal(health.status, 200);
+
+  const unauthenticated = await fetch(`http://127.0.0.1:${port}/v1/invoices`);
+  assert.equal(unauthenticated.status, 401);
+  const invalidToken = await fetch(`http://127.0.0.1:${port}/v1/invoices`, {
+    headers: { authorization: 'Bearer invalid' }
+  });
+  assert.equal(invalidToken.status, 401);
+  const authorizedWrite = await fetch(`http://127.0.0.1:${port}/v1/invoices`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${token}`,
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify({
+      id_fatura: 'FAT-PROD-AUTH',
+      nome: 'Teste',
+      email: 'teste@example.com',
+      forma_pagamento: 'boleto',
+      data_vencimento: '2020-01-01',
+      status_pagamento: 'inadimplente',
+      valor_fatura: 100
+    })
+  });
+  assert.equal(authorizedWrite.status, 200);
+  const authenticatedRead = await fetch(`http://127.0.0.1:${port}/v1/invoices/FAT-PROD-AUTH`, {
+    headers: { authorization: `Bearer ${token}` }
+  });
+  assert.equal(authenticatedRead.status, 200);
+  assert.doesNotMatch(logs, new RegExp(token));
 });

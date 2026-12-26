@@ -1,6 +1,6 @@
 {
   "name": "n8n-cobrancas-inteligentes",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "private": true,
   "description": "Workflow n8n para cobrança inteligente por e-mail",
   "engines": {

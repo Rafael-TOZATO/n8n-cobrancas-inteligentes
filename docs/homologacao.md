@@ -59,7 +59,7 @@ Execução `AUDIT-20261225-232-R3`, em 25/12/2026, no ambiente Windows com Node.
 
 Execução `PACKAGE-20261225-232-R1`, em 25/12/2026:
 
-- Gerado `dist/n8n-cobrancas-inteligentes-2.3.2.zip) e extraído em diretório temporário.
+- Gerado `dist/n8n-cobrancas-inteligentes-2.3.2.zip` e extraído em diretório temporário.
 - Manifesto confirmou versão 2.3.2; arquivos obrigatórios de backend, Docker, workflow, testes e documentação estavam presentes; `.env` real não estava incluído.
 - No conteúdo extraído: 29 testes aprovados, 0 reprovados; validação estrutural aprovada com 17 nós e 14 fontes de conexão.
 - SHA-256 recalculado do ZIP correspondeu a `dist/SHA256SUMS.txt`.
@@ -67,7 +67,7 @@ Execução `PACKAGE-20261225-232-R1`, em 25/12/2026:
 ## Critérios permanentes de aprovação
 
 - Todos os testes locais passam.
-- API em produção exige Bearer token nos endpoints `/v1/*); `/health` é público.
+- API em produção exige Bearer token nos endpoints `/v1/*`; `/health` é público.
 - O nó Gmail não repete automaticamente resultado ambíguo.
 - O workflow versionado não contém credenciais reais.
 - Os estados da planilha e backend são verificáveis.

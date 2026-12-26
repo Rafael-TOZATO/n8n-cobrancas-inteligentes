@@ -204,5 +204,5 @@ O repositório apresenta a implementação e sua documentação técnica. Condi�
 ---
 
 <p align="center">
-  **Cobranças Inteligentes · Automação rastreável, controle operacional e integração segura.**
+  <strong>Cobranças Inteligentes · Automação rastreável, controle operacional e integração segura.</strong>
 </p>

@@ -1,4 +1,13 @@
-# Cobranças Inteligentes
+<p align="center">
+  <img src="./Storyboard%20Neon%20de%20Cobran%C3%A7as%20Inteligentes.gif" alt="Storyboard Neon de Cobranças Inteligentes" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/n8n-Workflow-FF6584?style=flat-square&logo=n8n&logoColor=white" alt="n8n">
+  <img src="https://img.shields.io/badge/Google%20Sheets-Dados-34A853?style=flat-square&logo=googlesheets&logoColor=white" alt="Google Sheets">
+  <img src="https://img.shields.io/badge/Gmail-Notifica%C3%A7%C3%B5es-EA4335?style=flat-square&logo=gmail&logoColor=white" alt="Gmail">
+  <img src="https://img.shields.io/badge/Security-Reconciliation-2563EB?style=flat-square" alt="Security">
+</p>
 
 Automação profissional para identificação, preparação e envio controlado de cobranças por e-mail utilizando n8n, Google Sheets e Gmail.
 

@@ -31,3 +31,34 @@ jobs:
 
       - name: Check whitespace
         run: git diff --check
+
+      - name: Build distribution ZIP
+        shell: bash
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          PACKAGE="n8n-cobrancas-inteligentes-$VERSION"
+          mkdir -p "dist/$PACKAGE"
+          cp README.md SKILL.md CHANGELOG.md package.json .gitignore Dockerfile docker-compose.yml .env.example workflow-cobrancas-inteligentes.json n8n-cobrancas-inteligentes.pdf "dist/$PACKAGE/"
+          cp -R scripts backend tests docs "dist/$PACKAGE/"
+          cp "Storyboard Neon de Cobranças Inteligentes.gif" "dist/$PACKAGE/"
+          cat > "dist/$PACKAGE/MANIFEST.txt" <<EOF
+          Versao=$VERSION
+          Conteudo=workflow n8n, backend, Docker Compose, testes, scripts, Skill, changelog, documentacao completa, PDF e identidade visual
+          Credenciais=Nenhuma credencial real inclusa
+          Homologacao=Execucao operacional 2.3.2 confirmada pelo responsavel em 2026-12-26; detalhes em docs/registro-execucao-n8n.md
+          Backend=SQLite transacional com API HTTP autenticada em producao
+          Seguranca=Arquivo .env real, tokens e dados pessoais excluidos
+          EOF
+          cd dist
+          zip -qr "$PACKAGE.zip" "$PACKAGE"
+          sha256sum "$PACKAGE.zip" > SHA256SUMS.txt
+
+      - name: Upload distribution package
+        uses: actions/upload-artifact@v4
+        with:
+          name: n8n-cobrancas-inteligentes-2.3.2
+          path: |
+            dist/n8n-cobrancas-inteligentes-2.3.2.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30

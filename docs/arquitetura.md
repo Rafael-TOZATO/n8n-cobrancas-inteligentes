@@ -1,3 +1,7 @@
+> **Estado operacional atualizado — 26/12/2026:** a frase histórica ao final deste documento, que informa que Docker/Compose não foram executados naquele ambiente de auditoria, refere-se exclusivamente àquela sessão de validação local. Posteriormente, o responsável confirmou a execução e validação do ambiente Docker, n8n, backend, Google Sheets OAuth2, Gmail OAuth2 e workflow. Consulte [registro-execucao-n8n.md](registro-execucao-n8n.md). A confirmação do operador é mantida distinta da evidência automatizada de código.
+
+---
+
 # Arquitetura
 
 ## Componentes

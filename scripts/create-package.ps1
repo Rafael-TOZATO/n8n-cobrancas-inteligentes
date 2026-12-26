@@ -13,6 +13,7 @@ if (Test-Path $zipPath) { Remove-Item -Force $zipPath }
 $items = @(
   'README.md',
   'SKILL.md',
+  'CHANGELOG.md',
   'package.json',
   '.gitignore',
   'Dockerfile',
@@ -51,10 +52,11 @@ foreach ($item in $items) {
 
 $manifest = @(
   "Versao=$version",
-  'Conteudo=n8n workflow, testes, scripts, Skill e documentacao',
+  'Conteudo=workflow n8n, backend, Docker Compose, testes, scripts, Skill, changelog, documentacao completa, PDF e identidade visual',
   'Credenciais=Nenhuma credencial real inclusa',
-  'Homologacao=Integracoes reais pendentes',
-  'Backend=SQLite transacional com API HTTP local'
+  'Homologacao=Execucao operacional 2.3.2 confirmada pelo responsavel em 2026-12-26; detalhes em docs/registro-execucao-n8n.md',
+  'Backend=SQLite transacional com API HTTP autenticada em producao',
+  'Seguranca=Arquivo .env real, tokens e dados pessoais excluidos'
 )
 Set-Content -Encoding UTF8 -LiteralPath (Join-Path $stageRoot 'MANIFEST.txt') -Value $manifest
 
@@ -63,7 +65,7 @@ try {
   $hash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLowerInvariant()
   [IO.File]::WriteAllText(
     (Join-Path $dist 'SHA256SUMS.txt'),
-    "$hash  $zipName`n",
+    "$hash  $zipName" + [Environment]::NewLine,
     [Text.UTF8Encoding]::new($false)
   )
 } finally {

@@ -1,3 +1,7 @@
+> **Atualização de estado — 26/12/2026:** este documento preserva o histórico das auditorias e versões anteriores. As observações de pendência externa registradas em auditorias históricas descrevem o estado observado na data de cada execução e não representam, por si só, o estado operacional vigente. A confirmação posterior do responsável de que Docker, n8n, backend, Google Sheets OAuth2, Gmail OAuth2 e workflow foram executados e validados está registrada em [registro-execucao-n8n.md](registro-execucao-n8n.md). Os resultados automatizados de cada versão permanecem separados da declaração de homologação externa. Não interpretar esta atualização como evidência de telemetria ou de quantidade de mensagens enviadas.
+
+---
+
 # Auditoria técnica consolidada
 
 ## Escopo

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const workflowPath = path.join(root, 'workflow-cobrancas-inteligentes.json');
+const workflowPath = path.join(root, 'workflows', 'cobrancas-inteligentes.json');
 const workflow = JSON.parse(fs.readFileSync(workflowPath, 'utf8'));
 const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 

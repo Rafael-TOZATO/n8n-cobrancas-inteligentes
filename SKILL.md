@@ -27,7 +27,7 @@ O agente deve:
 
 ## Recursos do projeto
 
-- Workflow: `workflow-cobrancas-inteligentes.json`
+- Workflow: `workflows/cobrancas-inteligentes.json`
 - Backend: `backend/server.js` e `backend/collection-store.js`
 - Banco: SQLite persistente, com transações `BEGIN IMMEDIATE`
 - Orquestração: n8n 3.7.6 no Compose versionado

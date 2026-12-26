@@ -17,8 +17,8 @@ Este diretório reúne os documentos de arquitetura, auditoria, governança e ho
 - [README.md](../README.md): visão geral, benefícios, requisitos, instalação, configuração e testes.
 - [SKILL.md](../SKILL.md): skill operacional para agentes, com regras de segurança, recuperação e validação.
 - [CHANGELOG.md](../CHANGELOG.md): histórico de versões e alterações.
-- [workflow-cobrancas-inteligentes.json](../workflow-cobrancas-inteligentes.json): workflow n8n importável.
-- [n8n-cobrancas-inteligentes.pdf](../n8n-cobrancas-inteligentes.pdf): material PDF incluído no pacote de distribuição.
+- [workflows/cobrancas-inteligentes.json](../workflows/cobrancas-inteligentes.json): workflow n8n importável.
+- [n8n-cobrancas-inteligentes.pdf](assets/n8n-cobrancas-inteligentes.pdf): material PDF incluído no pacote de distribuição.
 
 ## Critério de evidência
 

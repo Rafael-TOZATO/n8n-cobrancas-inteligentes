@@ -19,19 +19,22 @@ $items = @(
   'Dockerfile',
   'docker-compose.yml',
   '.env.example',
-  'workflow-cobrancas-inteligentes.json',
-  'n8n-cobrancas-inteligentes.pdf',
+  'workflows',
   'scripts',
   'backend',
   'tests',
   'docs'
 )
 
-$gif = Get-ChildItem -LiteralPath $root -File -Filter 'Storyboard Neon de *Cobran*.gif' | Select-Object -First 1
-if (-not $gif) {
-  throw 'Arquivo visual obrigatorio ausente: GIF do produto'
+$requiredAssets = @(
+  (Join-Path $root 'docs/assets/n8n-cobrancas-inteligentes.pdf'),
+  (Join-Path $root 'docs/assets/storyboard-cobrancas-inteligentes.gif')
+)
+foreach ($asset in $requiredAssets) {
+  if (-not (Test-Path -LiteralPath $asset -PathType Leaf)) {
+    throw "Asset obrigatorio ausente: $asset"
+  }
 }
-$items += $gif.Name
 
 $stage = Join-Path ([IO.Path]::GetTempPath()) ("n8n-cobrancas-$([Guid]::NewGuid().ToString('N'))")
 $stageRoot = Join-Path $stage "n8n-cobrancas-inteligentes-$version"
@@ -52,7 +55,7 @@ foreach ($item in $items) {
 
 $manifest = @(
   "Versao=$version",
-  'Conteudo=workflow n8n, backend, Docker Compose, testes, scripts, Skill, changelog, documentacao completa, PDF e identidade visual',
+  'Conteudo=workflow em workflows/, backend, Docker Compose, testes, scripts, Skill, changelog, documentacao e assets em docs/',
   'Credenciais=Nenhuma credencial real inclusa',
   'Homologacao=Execucao operacional 2.3.2 confirmada pelo responsavel em 2026-12-26; detalhes em docs/registro-execucao-n8n.md',
   'Backend=SQLite transacional com API HTTP autenticada em producao',

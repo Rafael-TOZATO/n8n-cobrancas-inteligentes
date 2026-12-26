@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./Storyboard%20Neon%20de%20Cobran%C3%A7as%20Inteligentes.gif" alt="Cobranças Inteligentes — automação de cobrança com n8n" width="100%">
+  <img src="./docs/assets/storyboard-cobrancas-inteligentes.gif" alt="Cobranças Inteligentes — automação de cobrança com n8n" width="100%">
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose">
 </p>
 
-# Cobranças Inteligentes
+# Cobranças Inteligentes com n8n
 
 **Automação controlada de cobranças por e-mail**, integrando n8n, Google Sheets, Gmail e um backend transacional SQLite. O projeto organiza a elegibilidade das faturas, controla reservas de envio e registra estados operacionais para reduzir reprocessamentos e risco de mensagens duplicadas.
 
@@ -108,7 +108,7 @@ O Compose publica o backend em `127.0.0.1:8080` e o n8n em `127.0.0.1:5678`, man
 ## Configuração do workflow
 
 1. Acesse a instância n8n em `http://127.0.0.1:5678`.
-2. Importe `workflow-cobrancas-inteligentes.json`.
+2. Importe `workflows/cobrancas-inteligentes.json`.
 3. Configure o ID da planilha nos nós Google Sheets.
 4. Associe as credenciais Google Sheets OAuth2 e Gmail OAuth2 existentes no cofre do n8n.
 5. Confirme que a aba da planilha se chama `Faturas`.
@@ -179,6 +179,8 @@ O pipeline GitHub Actions executa os testes, valida o workflow, valida os testes
 | [Changelog](CHANGELOG.md) | Histórico de versões e alterações |
 
 ## Pacote de distribuição
+
+O pacote mantém uma pasta raiz única e organiza o workflow em `workflows/`, os scripts em `scripts/`, os testes em `tests/`, o backend em `backend/` e a documentação e mídias em `docs/` e `docs/assets/`. O storyboard original é utilizado no banner sem alteração dos bytes da imagem.
 
 O pacote de distribuição inclui workflow, backend, Docker Compose, testes, documentação completa, Skill, PDF de apresentação e identidade visual do projeto. Não inclui credenciais reais nem arquivo `.env`.
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.3 — Correção de distribuição Agensi
+
+- Remove instruções de clonagem do GitHub do README; a instalação parte dos arquivos do pacote fornecido pela plataforma.
+- Publica o ZIP com `SKILL.md` diretamente na raiz, sem diretório externo.
+- Declara a versão da skill explicitamente como 2.3.3 e mantém a versão do projeto alinhada.
+- Preserva o banner e os demais recursos do projeto.
+
+
 ## 2.3.2
 
 - Alinha a imagem do backend ao requisito de Node.js 24 (`node:sqlite`).

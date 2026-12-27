@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/Rafael-TOZATO/n8n-cobrancas-inteligentes/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Rafael-TOZATO/n8n-cobrancas-inteligentes/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/Vers%C3%A3o-2.3.2-2563EB?style=for-the-badge" alt="Versão 2.3.2">
+  <img src="https://img.shields.io/badge/Vers%C3%A3o-2.3.3-2563EB?style=for-the-badge" alt="Versão 2.3.3">
   <img src="https://img.shields.io/badge/Node.js-24%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 24+">
   <img src="https://img.shields.io/badge/n8n-3.7.6-FF6584?style=for-the-badge&logo=n8n&logoColor=white" alt="n8n 3.7.6">
 </p>
@@ -26,7 +26,7 @@
 
 | Item | Estado |
 |---|---|
-| Versão do projeto | `2.3.2` |
+| Versão do projeto | `2.3.3` |
 | Orquestração | n8n 3.7.6, conforme configuração versionada |
 | Backend | Node.js 24+ e SQLite |
 | Integrações | Google Sheets OAuth2 e Gmail OAuth2 |
@@ -78,16 +78,14 @@ Detalhamento: [Arquitetura e recuperação](docs/arquitetura.md).
 
 ## Instalação com Docker Compose
 
-1. Clone o repositório e entre na pasta do projeto.
-2. Crie o arquivo de ambiente a partir do exemplo.
+1. Extraia os arquivos do pacote ZIP recebido pela plataforma para uma pasta local.
+2. Crie o arquivo de ambiente a partir do exemplo incluído.
 3. Gere um token aleatório forte e configure `COLLECTION_API_TOKEN` no arquivo `.env`.
-4. Inicie os serviços.
+4. Inicie os serviços a partir da pasta extraída.
 
 **Windows PowerShell**
 
 ~~~powershell
-git clone https://github.com/Rafael-TOZATO/n8n-cobrancas-inteligentes.git
-Set-Location n8n-cobrancas-inteligentes
 Copy-Item .env.example .env
 # Edite .env e substitua o placeholder por um token forte.
 docker compose up --build -d
@@ -96,8 +94,6 @@ docker compose up --build -d
 **Linux/macOS**
 
 ~~~bash
-git clone https://github.com/Rafael-TOZATO/n8n-cobrancas-inteligentes.git
-cd n8n-cobrancas-inteligentes
 cp .env.example .env
 # Edite .env e substitua o placeholder por um token forte.
 docker compose up --build -d
@@ -184,8 +180,8 @@ O pacote mantém uma pasta raiz única e organiza o workflow em `workflows/`, os
 
 O pacote de distribuição inclui workflow, backend, Docker Compose, testes, documentação completa, Skill, PDF de apresentação e identidade visual do projeto. Não inclui credenciais reais nem arquivo `.env`.
 
-- Versão: `2.3.2`
-- Arquivo: `n8n-cobrancas-inteligentes-2.3.2.zip`
+- Versão: `2.3.3`
+- Arquivo: `n8n-cobrancas-inteligentes-2.3.3.zip`
 - Integridade: SHA-256 disponibilizado junto ao pacote.
 - Download: consulte a seção **Actions → CI → Artifacts** da execução mais recente aprovada.
 

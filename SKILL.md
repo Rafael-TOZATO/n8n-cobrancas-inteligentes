@@ -1,5 +1,6 @@
 ---
 name: n8n-cobrancas-inteligentes
+version: 2.3.3
 description: Operar, manter, validar e evoluir o workflow n8n de cobranças inteligentes integrado ao backend SQLite, Google Sheets e Gmail, com idempotência, reconciliação, trilha de auditoria e proteção contra envios duplicados.
 ---
 
@@ -9,7 +10,7 @@ description: Operar, manter, validar e evoluir o workflow n8n de cobranças inte
 
 Esta skill orienta agentes da plataforma Agents a analisar, configurar, operar, validar e evoluir o workflow `n8n-cobrancas-inteligentes.json`. O agente deve preservar o estado existente, priorizar continuidade sobre reconstrução e impedir cobranças ou comunicações reais sem os controles operacionais aplicáveis.
 
-Versão do projeto: **2.3.2**.
+Versão do projeto: **2.3.3**.
 
 Estado operacional registrado em 26/12/2026: o responsável operacional confirmou a execução e validação do ambiente Docker, n8n, backend, Google Sheets OAuth2, Gmail OAuth2 e workflow. Consulte `docs/registro-execucao-n8n.md`. Essa informação é uma confirmação do operador, não uma telemetria reproduzível embutida nesta skill.
 

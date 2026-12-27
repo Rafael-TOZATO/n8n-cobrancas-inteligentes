@@ -28,7 +28,7 @@ services:
       COBRANCAS_API_TOKEN: ${COLLECTION_API_TOKEN:?defina COLLECTION_API_TOKEN}
     volumes:
       - n8n-data:/home/node/.n8n
-      - ./workflow-cobrancas-inteligentes.json:/workflow-cobrancas-inteligentes.json:ro
+      - ./workflows/cobrancas-inteligentes.json:/workflow-cobrancas-inteligentes.json:ro
     ports:
       - "127.0.0.1:5678:5678"
     depends_on:

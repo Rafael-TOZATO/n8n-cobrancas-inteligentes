@@ -1,4 +1,4 @@
-# Documentação — Cobranças Inteligentes
+# Documentação — Cobranças Inteligentes com n8n
 
 Este diretório reúne os documentos de arquitetura, auditoria, governança e homologação do projeto. O [README principal](../README.md) apresenta a solução, instalação, configuração, execução e distribuição.
 

@@ -3,7 +3,7 @@ name: n8n-cobrancas-inteligentes
 description: Operar, manter, validar e evoluir o workflow n8n de cobranças inteligentes integrado ao backend SQLite, Google Sheets e Gmail, com idempotência, reconciliação, trilha de auditoria e proteção contra envios duplicados.
 ---
 
-# Skill: n8n Cobranças Inteligentes
+# Skill: Cobranças Inteligentes com n8n
 
 ## Identidade e finalidade
 

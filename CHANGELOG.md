@@ -8,6 +8,7 @@
 - Exige reconciliação operacional antes de reprocessar um envio com falha ou timeout.
 - Gera versão do ZIP e validação do workflow com base em `package.json`.
 - Fixa a imagem oficial n8n em `3.7.6` e habilita permissões seguras do arquivo de configuração.
+- Corrige a montagem do workflow no Docker Compose para usar `workflows/cobrancas-inteligentes.json`.
 
 ## 2.3.1
 
